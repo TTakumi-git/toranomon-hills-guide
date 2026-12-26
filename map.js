@@ -1,3 +1,4 @@
+import {buildings,deckPoint,deckHeight} from './map-models.js'
 import {bindCamera,clamp,zoomStep,maxZoom} from './view-controls.js'
 
 const $=id=>document.getElementById(id)
@@ -11,7 +12,6 @@ const palettes={
     pavement:'#454b57',paving:'#374457',street:'#14273a',markings:'#b6c7db8c',crossing:'#aeb7bd',
     grass:['#285741','#699549','#347858'],trees:['#82a15b','#386b50','#103133'],
     glaze:['#102846','#396690','#244772','#3f6b91','#153355'],shade:['#0b1c38','#143055','#0a1e3c','#213d5f'],
-    bronze:['#554535','#94785c','#514231','#9c846a'],bronzeShade:['#292336','#5a4c4b','#3c3137'],
     rim:'#cbdef4',line:'#d4e5fc95',roof:'#66839d',plant:'#405b72',light:'#ffdb94'
   },
   morning:{
@@ -21,7 +21,6 @@ const palettes={
     pavement:'#efdfd0',paving:'#ebe1cb',street:'#afb3bf',markings:'#fff9e9db',crossing:'#fff9eb',
     grass:['#98b765','#e4dc89','#a3be67'],trees:['#e3d688','#7b9b54','#3d6749'],
     glaze:['#8b7779','#ffdcac','#d3a886','#ffdfb4','#af8872'],shade:['#425b77','#7894b2','#526b88','#94acc0'],
-    bronze:['#9e7e67','#edc996','#a58468','#f5d5a9'],bronzeShade:['#6a646a','#a48f84','#746360'],
     rim:'#ffefca',line:'#fff4ddc0',roof:'#c1b8b0',plant:'#857f82',light:'#ad5809'
   },
   day:{
@@ -31,7 +30,6 @@ const palettes={
     pavement:'#dce6df',paving:'#ebe9df',street:'#acbfcd',markings:'#ffffffdb',crossing:'#fff',
     grass:['#79b062','#c1dc85','#8ac979'],trees:['#acce71','#549764','#2f6656'],
     glaze:['#4b889f','#afdaed','#75b3d4','#d1e8ee','#6a9aac'],shade:['#204263','#5084a9','#2e5d7d','#7198aa','#365667'],
-    bronze:['#a59f94','#d8cbb9','#968d7f','#cec5b0'],bronzeShade:['#665f56','#a09684','#686458'],
     rim:'#f9ffff',line:'#eaf9ffdc',roof:'#b6cdd4',plant:'#8ca4ab',light:'#005b8b'
   }
 }
@@ -39,22 +37,15 @@ const palettes={
 export function makeMap(select,icon){
  const canvas=document.querySelector('#map canvas'),host=canvas.parentElement
  const ctx=canvas.getContext('2d'), labels=document.querySelector('#labels')
- const towers=[
-  // center x,y, width, depth, height, id
-  [-174,240,116,101,281,'station'],
-  [84,31,124,108,251,'mori'],
-  [209,-162,113,110,196,'business'],
-  [148,416,90,83,227,'residence'],
-  [-47,125,60,60,48,'glass']
- ]
- const pins=towers.map(([x,y,w,d,h,id])=>[x,y,h,id,'tower']).concat([
-  [155,176,14,'oval','leaf'],[-76,181,24,'deck','bridge'],[-174,345,1,'metro','train']
+ const pins=buildings.map(({pin,id})=>[...pin,id,'tower']).concat([
+  [155,176,14,'oval','leaf'],[...deckPoint(-60),'deck','bridge'],[-174,345,1,'metro','train']
  ])
  let W,H,S,A,B,C,Z,ox,oy,ratio,frame,seed,colors,night,morning,animation
  let scale=1,angle=0,pitch=homePitch,dx=0,dy=0,flat=false,moving=false
  let selected='',hovered=''
  const anchors=new Map()
  const shapes=[]
+ let markerPoints=[]
  const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
  const depth=(x,y)=>B*x+A*y
  const p=(x,y,z=0)=>[A*x-B*y,depth(x,y)*C-z*Z]
@@ -166,9 +157,41 @@ export function makeMap(select,icon){
     if(j<6)oval(offset(center,u,v),r*.37,r*.33,pal[u+v<0?0:1]+'69')
   }
  }
+ function bridge(front=false){
+   // The same local axis defines the bridge, its opening and its marker.
+   // Project all four corners instead of using a constant screen-line width.
+   const span=(start,end)=>{
+     const point=(v,u,z=deckHeight)=>p(...deckPoint(v,u,z))
+     const path=(u,v,z)=>[point(start,u,z),point(start,v,z),point(end,v,z),point(end,u,z)]
+     if(!front)shape(path(-11,11,0),colors.shadow)
+     const bottom=path(-11,11,deckHeight-3.2),top=path(-11,11,deckHeight)
+     faces(bottom,top,(a,b,c,d)=>shape([a,b,c,d],colors.trim[1]))
+     shape(top,night?'#d9b178':'#ecdfc8',colors.rim,.95)
+     shape(path(-6,6,deckHeight),night?'#ffdfa8':'#f3e9d8')
+     for(const side of [-1,1]){
+       for(let i=start+3;i<end-3;i+=23){
+         const a=i,b=Math.min(i+16,end-3)
+         const u=side*7.6
+         shape([point(a,u-1.2),point(b,u-1.2),point(b,u+1.2),point(a,u+1.2)],colors.trees[1])
+       }
+       const u=side*10.5
+       for(let i=start;i<end;i+=9)line(point(i,u),point(i,u,deckHeight+2.5),colors.rim,.7)
+       line(point(start,u,deckHeight+2.5),point(end,u,deckHeight+2.5),colors.rim,1.26)
+     }
+   }
+   // Only the near end passes in front of the wall below the portal.
+   // The camera direction expressed in the building's local v axis gives
+   // which of the two thresholds is nearer, even when the view is reversed.
+   if(front){
+     if(B+.4*A>0)span(21,72)
+     else span(-72,-21)
+   }else{
+     span(-143,-72);span(-72,-21);span(21,72);span(72,130)
+   }
+ }
  function landscape(){
   // Gardens and accessible podiums are connected by the raised deck.
-  for(const [x,y,w,d] of [[-185,250,170,207],[121,93,267,272],[191,-145,151,146],[144,391,142,158],[-28,128,82,131]]){
+  for(const [x,y,w,d] of [[-185,250,170,207],[121,93,267,272],[195,-155,145,155],[144,391,142,158],[-24,146,79,116]]){
    shape(rect(x,y,w,d),colors.pavement,colors.border,4)
    shape(rect(x,y,w-16,d-16),colors.paving,colors.pavement,3)
   }
@@ -177,9 +200,10 @@ export function makeMap(select,icon){
   for(const [x,y] of [[-88,303],[-88,243],[-88,-23],[-88,-70],[281,246]]){
    for(let i=-16;i<=16;i+=3)shape(rect(x+i,y,1.6,9),colors.crossing)
   }
-  const deck=[p(-164,222,21),p(-84,184,21),p(-14,148,21),p(44,112,21),p(102,57,21),p(178,-124,21)]
   ctx.lineJoin='round'
-  for(const [color,width,drop] of [[colors.shadow,32,18],[colors.trim[1],32,6],[colors.rim,32,0],[night?'#b98c54':'#d8c096',25,0],[night?'#fee2b0':'#f4e1bd',19,0]])shape(deck.map(a=>offset(a,0,drop)),null,color,width)
+  const spine=[p(109,97,14),p(154,-16,14),p(178,-124,14)]
+  shape(spine,null,colors.trim[1],22)
+  shape(spine,null,night?'#dbc194':'#eadfc9',17)
   shape([p(198,92,15),p(246,188,15),p(146,389,15)],null,colors.trim[1],26)
   shape([p(198,92,15),p(246,188,15),p(146,389,15)],null,night?'#dbc194':'#eadfc9',19)
   block(145,167,191,150,13,colors.stone)
@@ -203,6 +227,7 @@ export function makeMap(select,icon){
    const [x,y,w,d]=[[-247,232,28,188],[160,457,144,24],[202,-219,133,17],[48,180,44,76],[-178,345,123,11]][i%5]
    tree(x+w*(rand()-.5),y+d*(rand()-.5),5+rand()*8)
   }
+  bridge()
   if(night){
    for(let i=0;i<20;i++){
     glow(p(-66,-180+i*28,5),11,'#ffac53')
@@ -213,116 +238,159 @@ export function makeMap(select,icon){
   }
  }
 
- function facade(a,b,c,d,floors,cols,type){
-  const bright=b[1]>a[1],warm=type==='residence',fins=type==='business'
-  const palette=warm?(bright?colors.bronze:colors.bronzeShade):(bright?colors.glaze:colors.shade)
-  shape([a,b,c,d],grad(a,b,palette),'#30486588',.5)
-  const at=(u,v)=>mix(mix(a,b,u),mix(d,c,u),v)
-  if(!moving){
-   const sky=grad(a,d,night?['#02163599','#0a295411','#4e95ea50']:['#18375063','#ffffff0a','#ffffff33'])
-   shape([a,b,c,d],sky)
-  }
-  for(let i=0;i<floors;i++){
-   const v=i/floors
-   line(at(0,v),at(1,v),'#102941a5',warm?2.7:1.25)
-   if(!moving||warm)line(at(0,v+.27/floors),at(1,v+.27/floors),warm?colors.rim:colors.line,warm?1.3:.42)
-   // Short runs of neighbouring windows make the individual floors legible.
-   const n=night?Math.max(1,Math.round(cols*(.04+rand()*.13))):3
-   for(let k=0;k<n;k++){
-    const j=Math.floor(rand()*cols)
-    const u1=j/cols,u2=Math.min(1,(j+1+Math.floor(rand()*3))/cols)
-    const lights=rand()
-    const color=night?(lights<.2?'#fff4d4ed':lights<.5?'#ffd391cd':lights<.68?'#d5eeffa6':'#ffdf9855'):(lights<.47?'#ffffff33':'#0c1d4238')
-    shape([at(u1,v+.26/floors),at(u2,v+.26/floors),at(u2,v+.85/floors),at(u1,v+.85/floors)],color)
+ // Face order is from the plinth upwards. Explicit ledge geometry hides the
+ // recessed windows beneath it. Only exposed polygons enter the hit path.
+ function finishes(){
+   const {trees,trim,stone,roof,plant,rim,line,paving}=colors
+   return {
+     rim,line,roof,plant,paving,
+     porcelain:night?'#d5e9ff':morning?'#fff3d7':'#fafcff',
+     lattice:night?'#d8efff79':'#3a678b70',pale:stone[2],metal:stone[0],metalShade:stone[1],
+     trim:trim[0],trimShade:trim[1],joint:night?'#22395170':'#42647e69',
+     garden:trees[1],hedge:trees[1],hedgeShade:trees[2],leaf:trees[0],
+     balcony:night?'#4a6682':morning?'#c4bcb4':'#8aafbc',
+     ledge:night?'#b1c8d9':morning?'#fff0da':'#f9fdff',
+     ledgeShade:night?'#5d7693':morning?'#b7a8a0':'#95aabc',
+     pool:night?'#6bd9e4':'#32bed2',skylight:night?'#41769e':morning?'#ffe5b0':'#a5d4e1',
+     slope:night?'#91b7d2':morning?'#ffe7bb':'#dcebf2',
+     slopeShade:night?'#6a89a8':morning?'#bcc1c9':'#aac5d0',
+     walk:night?'#ffda98':'#ecd6b0',
+     portal:night?'#7c4a27':'#6b7885',portalShade:night?'#493121':'#2c485d'
    }
-  }
-  for(let i=1;i<cols;i++){
-   const u=i/cols
-   line(at(u,0),at(u,1),i%4===0?colors.line:night?'#03183a9c':'#234e665e',fins?1.35:.65)
-   if(i%4===0&&!moving)line(at(u-.014,0),at(u-.014,1),'#12193260',.65)
-  }
-  if(type==='station'||type==='mori'){
-   shape([a,at(.25,0),at(.93,1),at(.65,1)],'#e8faff1e')
-   line(a,d,colors.rim,1.15)
-   line(b,c,colors.rim,1.15)
-  }
-  if(fins||warm){
-   for(let i=0;i<=cols;i+=fins?2:5)line(at(i/cols,0),at(i/cols,1),warm?'#ffe4bda1':colors.line,warm?1.55:1.45)
-  }
-  if(night)line(d,c,warm?'#ffd399':colors.rim,1.25)
  }
- function tower([x,y,w,d,h,id]){
-  const {stone,trim}=colors
-  const glass=id==='glass',mori=id==='mori',st=id==='station',res=id==='residence'
-  const base=glass?12:27
-  // Use precisely the painted faces, all wound in the same direction.
-  // This keeps both the plinth and the sloping sides clickable from any angle.
-  const hit=new Path2D()
-  function include(points){
-    hit.moveTo(...points[0])
-    for(let i=1;i<points.length;i++)hit.lineTo(...points[i])
-    hit.closePath()
-  }
-  if(!flat){
-    const podium=rect(x,y,w+17,d+17,base+2)
-    faces(rect(x,y,w+17,d+17),podium,(a,b,c,d)=>include([a,d,c,b]))
-    include(podium)
-    block(x,y,w+15,d+15,base,trim)
-    for(let i=1;i<base;i+=6)block(x,y,w+17,d+17,1.5,stone,i)
-    block(x,y,w+15,d+15,2,stone,base)
-  }
-  function layer(z){
-   const t=(z-base)/(h-base)
-   if(st){
-    // The two inclined halves meet at the narrow middle of Station Tower.
-    const inset=1-Math.abs(2*t-1)
-    return [[-.5+.16*inset,-.5], [.5,-.5+.17*inset],[.5-.16*inset,.5],[-.5,.5-.17*inset]].map(([u,v])=>p(x+w*u,y+d*v,z))
-   }
-   if(mori){
-    return [[-.5,-.31],[-.28,-.5],[.29,-.5],[.5,-.26],[.5,.31],[.28,.5],[-.31,.5],[-.5,.27]].map(([u,v],i)=>p(x+w*u,y+d*v,z+(i===7||i===0?17:0)*t))
-   }
-   return rect(x,y,w,d,z)
-  }
-  const levels=st?[base,(h+base)/2,h]:[base,h]
-  if(!flat)for(let i=1;i<levels.length;i++){
-   const bottom=layer(levels[i-1]),top=layer(levels[i])
-   faces(bottom,top,(a,b,c,d,side)=>{
-    include([a,d,c,b])
-    seed=15713+id.length*99+side*574+i*212
-    const n=Math.round((levels[i]-levels[i-1])/(res?4.5:5.7))
-    facade(a,b,c,d,n,Math.round((mori?12:glass?15:26)*(res?.75:1)),id)
-    if(!glass){
-     for(const v of st?[.02,.96]:[.04,.36,.69,.965]){
-      line(mix(a,d,v),mix(b,c,v),'#2f50678c',res?2:3.6)
-      line(mix(a,d,v+.009),mix(b,c,v+.009),colors.line,.9)
+ function facade(points,part,bright,tones,mirror){
+   const [a,d,c,b]=points,{material:type,levels,cols}=part
+   const opal=type==='opal',curved=type==='curve'||type==='spire'
+   const apartment=type==='apartment',slats=type==='work'||apartment
+   const central=type==='mirror',fin=type==='silver',dark=type==='recess',vent=type==='vent'
+   const at=(u,v)=>mix(mix(a,b,u),mix(d,c,u),v)
+   let fill
+   if(opal){
+     const pearl=night?['#6287ac','#f7fcff','#9dbfde']:morning?['#adbdce','#fff2d6','#e9ecf1']:['#b4ccdc','#ffffff','#d4e6f0']
+     fill=grad(a,c,bright?pearl:night?['#31557c','#93afcf']:['#819db9','#d7e4ed','#f1f7fb'])
+   }else if(dark)fill=night?'#081729':morning?'#515c6b':'#234459'
+   else if(curved||slats)fill=bright?mirror.light:mirror.dark
+   else if(central)fill=bright?mirror.dark:mirror.light
+   else fill=grad(a,b,bright?colors.glaze:colors.shade)
+   shape(points,fill,fill,.46)
+   const w=Math.abs(b[0]-a[0])
+   if(w<.4)return
+   if(!slats&&!dark&&!opal){
+     if(!moving)shape(points,mirror.sky)
+     if(fin||central||type==='office'){
+       shape([at(.12,0),at(.29,0),at(.92,1),at(.72,1)],'#f1ffff22')
      }
-    }
-   })
-  }
-  const roof=layer(h)
-  include(roof)
-  shapes.push({id,hit})
-  const lit=(hovered||selected)===id
-  if(lit){ctx.fillStyle='#ffcf774f';ctx.fill(hit)}
-  shape(roof,colors.roof,lit?colors.light:colors.rim,lit?3.2:1.65)
-  const center=p(x,y,h)
-  shape(roof.map(a=>mix(a,center,.1)),colors.plant,colors.line,1.5)
-  if(!flat){
-   if(st||glass){
-    shape(rect(x,y,w*.74,d*.68,h+1),colors.trees[1],colors.line,1.6)
-    if(st){
-     oval(p(x+8,y,h+2),28,28*C,colors.roof)
-     oval(p(x+8,y,h+2),24,24*C,colors.plant)
-    }
    }
-   block(x-11,y-10,w*.45,d*.32,6,trim,h+1)
-   for(let j=0;j<4;j++)block(x-w*.28+w*.1*j,y-12,w*.075,d*.19,2,stone,h+7)
-   if(!glass&&!st)block(x+13,y+12,w*.44,d*.29,4,stone,h)
-   if(mori||st)line(p(x-19,y-9,h+6),p(x-19,y-9,h+21),'#91a6b2',1.4)
-   if(night&&(mori||st))glow(p(x-19,y-9,h+21),6,'#ff6633')
-   seed=1827+h
-   for(let i=0;i<16;i++)tree(x-w/2+rand()*w,y+d/2+rand()*15,4+rand()*5)
-  }
+   if(slats)shape(points,night?(apartment?'#1919235c':'#04142a38'):apartment?'#06353384':'#0e385259')
+   const light=night?'#fff2c0':'#ffffff'
+   seed=part.seed
+   const skyRows=[],posts=[]
+   const detail=!moving&&S>.46
+   const thin=type==='spire'
+   if(levels>0)for(let i=0;i<levels;i++){
+     const v=i/levels
+     if(!slats && (!moving || i%2===0))skyRows.push([at(0,v),at(1,v)])
+     if(dark||vent||opal||moving&&(!night||i%2===0))continue
+     const n=Math.floor(cols*(night?(apartment?.16:.113):.09)+rand())
+     for(let k=0;k<n;k++){
+       const j=Math.floor(rand()*cols)
+       const u1=j/cols,u2=Math.min(1,(j+1+Math.floor(rand()*(apartment?1.5:2.7)))/cols)
+       const q=rand(),low=v+.16/levels,high=v+.83/levels
+       const color=night?(q<.19?'#f7fcffda':q<.4?'#ffca77de':q<.72?'#ffdf98b8':'#ffebbd64')
+                          :(q<.45?'#ffffff3d':'#102c4b4b')
+       shape([at(u1,low),at(u2,low),at(u2,high),at(u1,high)],color)
+     }
+   }
+   if(vent){
+     const margin=cols>15?.24:.12
+     shape([at(margin,.06),at(1-margin,.06),at(1-margin,.97),at(margin,.97)],night?'#05152b':'#21384a')
+   }
+   // Batch the mullions so 54 separate balcony floors stay responsive.
+   function lines(pairs,ink,thickness){
+     if(!pairs.length)return
+     ctx.beginPath()
+     for(const [u,v] of pairs){ctx.moveTo(...u);ctx.lineTo(...v)}
+     ctx.strokeStyle=ink;ctx.lineWidth=thickness;ctx.stroke()
+   }
+   const frame=opal?'#5878978c':curved?night?'#c3dcf992':'#efffffca':dark?'#a8bace6b':night?'#a1c4e368':'#f2feff91'
+   lines(skyRows,opal?'#517b9d9c':curved?'#122e5069':'#102640a1',opal?.58:curved?.56:.88)
+   const spacing=moving||w*S/cols<1.3?2:1
+   if(!moving||!slats)for(let i=0;i<cols;i+=spacing)posts.push([at(i/cols,0),at(i/cols,1)])
+   lines(posts,slats?'#0b304369':frame,curved||fin?.82:opal?.64:.58)
+   if(detail&&(fin||curved||central)){
+     for(let k=0;k<cols;k+=curved?2:4)line(at(k/cols,0),at(k/cols,1),'#f5ffffa0',.74)
+   }
+   if(!slats&&!opal&&!thin&&levels>9){
+     for(const i of [2,Math.floor(levels*.34),Math.floor(levels*.68),levels-2]){
+       const v=i/levels
+       line(at(0,v),at(1,v),'#18395870',curved?1.4:1.95)
+       line(at(0,v),at(1,v),colors.line,.5)
+     }
+   }
+   if(fin||central||opal||thin){
+     line(a,d,tones.rim,opal?.7:1.12)
+     line(d,c,opal?light:tones.line,.73)
+     if(fin||central)line(b,c,tones.rim,.95)
+   }else if(slats){
+     line(a,b,night?'#000e24df':'#1d3749b8',.76)
+     if(apartment&&detail){
+       const v=.45
+       line(at(.015,v),at(.985,v),'#aed3dfa1',.55)
+     }
+   }
+ }
+
+ function tower(model,tones){
+   const {id,x,y,h}=model
+   const hit=new Path2D()
+   const active=(hovered||selected)===id
+   const [cx,cy]=p(x,y,h*.5)
+   const r=id==='residence'?37:55
+   const start=[cx-r,cy],end=[cx+r,cy]
+   const mirror={
+     light:grad(start,end,colors.glaze),dark:grad(start,end,colors.shade),
+     sky:grad(p(x,y),p(x,y,h),night?['#041a3e6e','#1123470c','#71b3f345']:['#162f4b5b','#21558213','#ffffff45'])
+   }
+   const parts=model.roofs.length?model.parts.concat(...[...model.roofs]
+     .sort((a,b)=>depth(a.x,a.y)-depth(b.x,b.y)).map(g=>g.parts)):model.parts
+   let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity
+   for(const part of parts){
+     const {wall,material,edge,stroke,width}=part
+     if((flat&&wall)||(moving&&(part.detail||stroke&&width<.8)))continue
+     const q=part.pts.map(([u,v,z])=>p(u,v,z))
+     if(stroke){
+       shape(q,null,tones[edge],width)
+       continue
+     }
+     // Test the projected winding, including the change of width in a
+     // taper. Frontal walls and roofs have the same winding in the path.
+     let area=0
+     for(let i=0,j=q.length-1;i<q.length;j=i++)area+=q[j][0]*q[i][1]-q[i][0]*q[j][1]
+     if(area<.001)continue
+     for(const [x,y] of q){
+       left=Math.min(x,left);right=Math.max(x,right)
+       top=Math.min(y,top);bottom=Math.max(y,bottom)
+     }
+     hit.moveTo(...q[0])
+     for(let i=1;i<q.length;i++)hit.lineTo(...q[i])
+     hit.closePath()
+     if(wall){
+       const bright=q[3][1]>q[0][1]
+       if(tones[material]){
+         const fill=bright?tones[material]:tones[material+'Shade']||tones[material]
+         shape(q,fill,fill,.38)
+       }else facade(q,part,bright,tones,mirror)
+     }else{
+       const color=tones[material]
+       shape(q,color,edge?tones[edge]:color,edge?width:.33)
+     }
+   }
+   if(id==='glass')bridge(true)
+   shapes.push({id,hit,box:[ox+left*S,oy+top*S,ox+right*S,oy+bottom*S]})
+   if(active){
+     ctx.fillStyle=night?'#ffcd7754':'#ffce675c'
+     ctx.fill(hit)
+   }
  }
  const tags=pins.map(([, , ,id,type],i)=>{
    const b=document.createElement('button')
@@ -347,6 +415,7 @@ export function makeMap(select,icon){
  function placeLabels(){
    const small=W<620,compact=H<325
    const dots=pins.map(([x,y,z])=>project(x,y,z))
+   markerPoints=dots.slice(0,buildings.length)
    const occupied=[]
    // Measure together before moving any captions. Reuse the actual button
    // dimensions, including font substitutions on Japanese phones.
@@ -358,19 +427,33 @@ export function makeMap(select,icon){
      if(X<0||X>W||Y<0||Y>H){tag.hidden=true;continue}
      const gap=compact?12:small?clamp(H*.07,20,58):clamp(H*.061,28,55)
      let x=X-w/2,y=Y-gap-h
-     if(!flat&&i===3){x=X+gap*.7;y=Y-gap*.5-h}
-     if(!flat&&i===4){x=X-w*.96;y=Y-gap-h}
+     if(!flat&&i===3){x=X+gap;y=Y+gap*.65}
      if(i>=5){y=Y+gap*.76;x+=i===5?gap:i===6?-gap*.85:0}
+     const building=shapes.find(s=>s.id===tag.dataset.pin)
+     if(building&&!compact&&i!==3)y=Math.min(y,building.box[1]-h-9)
      const margin=small?4:9
      const fitX=v=>clamp(v,margin,W-margin-w), fitY=v=>clamp(v,4,H-4-h)
      let best=Infinity,left,top
      const candidatesX=[fitX(x),fitX(X-w/2),fitX(X-w-18),fitX(X+18),margin,W-w-margin]
      const candidatesY=[fitY(y),fitY(Y+gap),fitY(Y-h-gap),fitY(Y-h/2),4,H-h-4]
+     if(!compact)for(const {box:[a,b,c,d]} of shapes){
+       candidatesX.push(fitX(a-w-8),fitX(c+8))
+     }
+     if(building){
+       candidatesX.push(fitX(building.box[0]-w-13),fitX(building.box[2]+13))
+       candidatesY.push(fitY(building.box[1]-h-9),fitY(Y+h*.2))
+     }
      for(let n=1;n<5;n++)candidatesY.push(fitY(y+n*(h+7)),fitY(y-n*(h+7)))
      for(const u of candidatesX)for(const v of candidatesY){
        if(occupied.some(([a,b,c,d])=>u+w+5>a&&u<c+5&&v+h+5>b&&v<d+5))continue
        const covers=dots.some(([x,y])=>x>u-7&&x<u+w+7&&y>v-7&&y<v+h+7)
-       const score=Math.hypot(u-x,v-y)+(covers?360:0)
+       // Prefer an open patch of pavement or sky to a tower silhouette.
+       let overlap=0
+       for(const {box:[a,b,c,d]} of shapes){
+         const dx=Math.min(c+3,u+w)-Math.max(a-3,u),dy=Math.min(d+3,v+h)-Math.max(b-3,v)
+         if(dx>0&&dy>0)overlap+=dx*dy
+       }
+       const score=Math.hypot(u-x,v-y)+(covers?360:0)+Math.min(1,overlap/(w*h))*(small?85:300)
        if(score<best){left=u;top=v;best=score}
      }
      if(best===Infinity){tag.hidden=true;continue}
@@ -391,7 +474,7 @@ export function makeMap(select,icon){
    Z=flat?0:Math.cos(pitch)/Math.cos(homePitch)
    // Fit the rotating group, including roofs and bases, in the unobstructed
    // part of the screen. An expanded view has a separate screen-space pan.
-   const vertices=towers.flatMap(([x,y,w,d,h])=>[...rect(x,y,w,d),...rect(x,y,w,d,h)])
+   const vertices=buildings.flatMap(({bounds})=>bounds.map(([x,y,z])=>p(x,y,z)))
    const xs=vertices.map(pt=>pt[0]),ys=vertices.map(pt=>pt[1])
    const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys)
    const headroom=clamp(H*.14,34,81)
@@ -406,7 +489,7 @@ export function makeMap(select,icon){
    ox=W/2-(left+right)*S/2+dx
    oy=(H+headroom-15)/2-(top+bottom)*S/2+dy
    anchors.clear()
-   for(const [x,y,,,h,id] of towers){
+   for(const {x,y,h,id} of buildings){
      const [u,v]=project(x,y,h*.59)
      anchors.set(id,[host.offsetLeft+clamp(u,0,W),host.offsetTop+clamp(v,0,H)])
    }
@@ -423,14 +506,14 @@ export function makeMap(select,icon){
    city()
    seed=313
    landscape()
-   for(const [x,y,w,d,h] of towers){
-     const base=rect(x,y,w,d)
-     const r=flat?4:h*(morning?.78:night?.25:.36)
-     const shadow=base.map(v=>offset(v,r,-r*.38))
-     shape([base[3],base[0],shadow[0],shadow[1],shadow[2],base[2]],night?'#04102262':'#374a683d')
+   if(!flat)for(const model of buildings){
+     const shadow=model.shadows[time].map(([x,y])=>p(x,y))
+     shape(shadow,night?'#04102262':'#374a683d')
    }
    shapes.length=0
-   ;[...towers].sort((a,b)=>depth(...a)-depth(...b)).forEach(tower)
+   const tones=finishes()
+   const sorted=[...buildings].sort((a,b)=>depth(a.x,a.y)-depth(b.x,b.y))
+   for(const model of sorted)tower(model,tones)
    if(!moving)placeLabels()
  }
  function schedule(){if(!frame&&host.offsetWidth)frame=requestAnimationFrame(draw)}
@@ -520,6 +603,14 @@ export function makeMap(select,icon){
    schedule()
  }
  function hit(event){
+   // A short building can be behind another at some angles. Honour the
+   // visible end of its leader, while normal facade hits use depth order.
+   if(!moving){
+     const {left,top}=host.getBoundingClientRect()
+     const i=markerPoints.findIndex(([u,v],index)=>!tags[index].hidden&&
+       Math.hypot(event.clientX-left-u,event.clientY-top-v)<=5)
+     if(i>=0)return pins[i][3]
+   }
    const box=canvas.getBoundingClientRect()
    const x=(event.clientX-box.x)*canvas.width/box.width
    const y=(event.clientY-box.y)*canvas.height/box.height
