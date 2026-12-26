@@ -34,7 +34,7 @@ header nav button:is(:hover,[aria-current]):after{transform:scaleX(1)}
 #explore svg{stroke-width:1.45}
 #explore button:disabled{opacity:.33;cursor:default;color:inherit}
 .view,#skyVisual,#skyShade,#visitImage,#visit:before{position:absolute;inset:0;overflow:hidden}
-.view{touch-action:pinch-zoom}
+.view,#skyVisual,#skyShade,#touchTower,#chooseLevel{touch-action:pinch-zoom}
 #sky{background:#041127}
 #skyImage,#skyVisual #facade{position:absolute;left:var(--photo-x,0);top:var(--photo-y,0);width:var(--photo-w,100%);height:var(--photo-h,100%);pointer-events:none}
 #skyImage img,#visitImage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -100,6 +100,10 @@ header nav button:is(:hover,[aria-current]):after{transform:scaleX(1)}
 #buildingTabs button:hover svg{transform:translateY(-4px)}
 .skyNotes{margin:clamp(13px,2.65vh,32px) 0 0;justify-content:space-between;font-size:11px;letter-spacing:.06em;color:#d9e3f1}
 #sky .skyNotes .swipeHint{display:none}
+@media(orientation:portrait),(pointer:coarse){
+ #sky .skyNotes .swipeHint{display:flex}
+ #sky .skyNotes .wheelHint{display:none}
+}
 .wheelHint{gap:7px}
 .wheelHint svg{height:17px;width:15px}
 #towerProgress{position:absolute;left:50%;transform:translateX(-50%);font:400 11px/1 var(--latin);letter-spacing:.21em;white-space:pre}
@@ -267,8 +271,7 @@ header nav button:is(:hover,[aria-current]):after{transform:scaleX(1)}
  #explore .miniTower{height:clamp(27px,4.15vh,46px)}
  #buildingTabs button[aria-pressed=true]{color:white}
  .skyNotes{font-size:10px;letter-spacing:.015em;margin-top:15px}
- #sky .skyNotes .swipeHint{display:flex}
- #sky .skyNotes .wheelHint,#sky .skyNotes #towerProgress{display:none}
+ #sky .skyNotes #towerProgress{display:none}
  #floorCard{background:#0b2143ac}
  #floorCard>div button{min-height:34px;width:35px}
  #chooseLevel{padding:8px 10px}

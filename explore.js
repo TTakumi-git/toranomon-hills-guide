@@ -59,6 +59,7 @@ function changePhoto(container,id,direction=0,entering=false) {
 
 export function makeExplore({map,onLeave,onLocation,openGuide,restoreGuide}){
   let tower=towers[0],floor=levelOf(tower,tower.main),visitID='',view=''
+  let drag,swiped=false
   let scale=1,panX=0,panY=0
   const orbit=makeOrbit($('liveFloor'),coords=>{
     if(view!=='floor')return
@@ -92,6 +93,7 @@ export function makeExplore({map,onLeave,onLocation,openGuide,restoreGuide}){
   function reveal(next,anchor){
     const prev=view
     if(prev===next)return prev
+    drag=null
     stopMotion()
     const fromMap=prev==='map'
     const focus=fromMap?map.anchor(tower.id):null
@@ -597,8 +599,17 @@ export function makeExplore({map,onLeave,onLocation,openGuide,restoreGuide}){
     zoom:(factor,x,y)=>magnify(scale*factor,x,y),
     finish:mode=>{if(mode==='rotate'&&orbit.ready)orbit.finish()}
   })
-  let swiped=false
-  $('touchTower').onclick=()=>{if(!swiped)goFloor()}
+  $('touchTower').onclick=()=>goFloor()
+  // Keep a fast swipe from starting a browser fling that eats the next tap.
+  layers.sky.addEventListener('touchmove',e=>{
+    if(swiped && e.touches.length===1 && e.cancelable)e.preventDefault()
+  },{passive:false})
+  // A touch drag can still synthesize a click on the building or floor number.
+  layers.sky.addEventListener('click',e=>{
+    if(!swiped || !e.detail || !e.target.closest('#touchTower,#chooseLevel'))return
+    e.preventDefault()
+    e.stopPropagation()
+  },true)
 
   let lastWheel=0,total=0
   root.addEventListener('wheel',e=>{
@@ -626,23 +637,52 @@ export function makeExplore({map,onLeave,onLocation,openGuide,restoreGuide}){
     shift(i-tower.floors.indexOf(floor))
   }
 
-  let drag
   root.addEventListener('pointerdown',e=>{
-    if(!e.isPrimary || e.button!==0 || e.target.closest('a,button,select,#levelRail,#exhibit'))return
+    if(!e.isPrimary){
+      if(drag?.towerTouch){drag=null;swiped=true}
+      return
+    }
+    if(e.button!==0)return
     swiped=false
-    drag={id:e.pointerId,x:e.clientX,y:e.clientY}
+    const towerTouch=view==='sky' && e.pointerType==='touch' && e.target.closest('#skyVisual,#chooseLevel')
+    if(!towerTouch && e.target.closest('a,button,select,#levelRail,#exhibit'))return
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,towerTouch}
+    if(towerTouch)e.target.setPointerCapture(e.pointerId)
   })
-  root.addEventListener('pointercancel',()=>{drag=null})
-  root.addEventListener('pointerup',e=>{
-    if(e.pointerId!==drag?.id)return
-    const dx=e.clientX-drag.x,dy=e.clientY-drag.y
-    drag=null
-    if(Math.max(Math.abs(dx),Math.abs(dy))<42)return
+  function cancelSwipe(e){
+    if(e.pointerId===drag?.id)drag=null
+  }
+  root.addEventListener('pointercancel',cancelSwipe)
+  root.addEventListener('lostpointercapture',cancelSwipe)
+  function swipe(e){
+    const start=drag
+    if(e.pointerId!==start?.id)return
+    const end=e.type==='pointerup'
+    if(end)drag=null
+    const dx=e.clientX-start.x,dy=e.clientY-start.y
+    const ax=Math.abs(dx),ay=Math.abs(dy)
+    if(start.towerTouch){
+      // Lock the first clear direction. Update the floor while the finger
+      // is down and consume the gesture so release cannot advance it twice.
+      if(Math.max(ax,ay)>10)swiped=true
+      if(Math.max(ax,ay)<24)return
+      if(ax>ay*1.2)start.horizontal=true
+      if(!start.horizontal){
+        if(ay<=ax*1.2)return
+        drag=null
+        shift(dy>0?-1:1)
+        return
+      }
+    }
+    const horizontal=start.horizontal || ax>ay
+    if(!end || (horizontal?ax:ay)<42)return
     swiped=true
     e.preventDefault()
-    if(Math.abs(dx)>Math.abs(dy) && view!=='visit')changeTower(dx>0?-1:1)
-    else shift((Math.abs(dx)>Math.abs(dy)?dx:dy)>0?-1:1)
-  })
+    if(horizontal && view!=='visit')changeTower(dx>0?-1:1)
+    else shift((horizontal?dx:dy)>0?-1:1)
+  }
+  root.addEventListener('pointermove',swipe)
+  root.addEventListener('pointerup',swipe)
   document.addEventListener('keydown',e=>{
     if(e.defaultPrevented||view==='map'||e.metaKey || e.ctrlKey || e.altKey || e.target.closest('select,input,dialog,aside') || document.querySelector('dialog[open]'))return
     switch(e.key){
