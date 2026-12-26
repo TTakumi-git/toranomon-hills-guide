@@ -1,0 +1,414 @@
+/* Full-bleed architectural views and site navigation */
+:root{
+ --navy:#07182f;--ice:#dbecff;--gold:#ffdda6;--edge:clamp(32px,4.1vw,86px);
+ --line:rgb(235 244 255 / .29);--latin:"Segoe UI",Arial,sans-serif;
+ --light:"Segoe UI Light","Helvetica Neue",Arial,sans-serif;
+ --bar:clamp(76px,10vh,104px);
+ background:var(--navy)
+}
+body{overflow:hidden;-webkit-font-smoothing:antialiased}
+header{position:absolute;inset:0 0 auto;height:var(--bar);justify-content:space-between;padding:0 var(--edge);background:none;box-shadow:none;color:white;z-index:12}
+header,header button,#explore button,#explore a{font-weight:500}
+header button:hover,#explore a:hover,#explore button:hover{color:var(--gold)}
+header button:focus-visible,#explore :focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+#explore [tabindex="-1"]:focus{outline:none}
+#home{font-size:19px;font-weight:600;letter-spacing:.095em;gap:11px;flex:none}
+#home small{font:500 8px/1.85 var(--latin);letter-spacing:.19em;color:inherit}
+#home img{width:34px;height:37px;filter:brightness(0) invert(1)}
+header nav{font-size:14px;white-space:nowrap}
+header nav button{border:none;position:relative;width:auto;letter-spacing:.06em;padding:0;border-radius:0}
+header nav button:after{content:"";position:absolute;bottom:1px;height:1px;left:0;right:.06em;background:currentColor;transform:scaleX(0);transition:transform .32s}
+header nav button:is(:hover,[aria-current]):after{transform:scaleX(1)}
+#utility{display:flex;align-items:center;gap:clamp(17px,2vw,36px)}
+#audioGuide{padding:0 19px;height:41px;border:1px solid #ffffff94;border-radius:99px;letter-spacing:.062em;font-size:13px;gap:10px}
+#audioGuide:hover,.circle:hover{background:#ffffff20;border-color:white}
+#audioGuide svg{width:18px;stroke-width:1.6}
+#openMenu{width:38px;height:44px;margin-right:-6px}
+#openMenu svg{width:25px;height:25px;stroke-width:1.32}
+#menu{width:min(378px,92vw)}
+.menuList{margin-top:20px;display:grid}
+.menuList>*{display:flex;justify-content:flex-start;align-items:center;font-size:15px;border-top:1px solid var(--border);padding:13px 2px;gap:18px;color:inherit;text-decoration:none}
+#menu .menuList button{border-width:1px 0 0;border-radius:0;padding:12px 3px;font-size:15px}
+.menuList svg{color:var(--green);stroke-width:1.55}
+#explore{position:relative;height:100dvh;color:white;isolation:isolate;overflow:hidden;user-select:none}
+#explore svg{stroke-width:1.45}
+#explore button:disabled{opacity:.33;cursor:default;color:inherit}
+.view,#skyVisual,#skyShade,#visitImage,#visit:before{position:absolute;inset:0;overflow:hidden}
+.view{touch-action:pinch-zoom}
+#sky{background:#041127}
+#skyImage,#skyVisual #facade{position:absolute;left:var(--photo-x,0);top:var(--photo-y,0);width:var(--photo-w,100%);height:var(--photo-h,100%);pointer-events:none}
+#skyImage img,#visitImage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#skyShade{
+ background:linear-gradient(180deg,#000e2d80,transparent 22%,#020c2108 53%,#030e2708 66%,#020c2096 84%,#040f20f0),
+  linear-gradient(90deg,transparent 31%,#041a4944 58%,#05143624)
+}
+#skyVisual #facade{overflow:visible;stroke-linecap:butt}
+#skyVisual #highlight{fill:#ffcd7670;stroke:#ffdc9d;stroke-width:1.35;filter:drop-shadow(0 0 8px #ffae3b)}
+#skyVisual #rim{fill:none;stroke:#fff4cc;stroke-width:1.5}
+#touchTower{position:absolute;cursor:pointer}
+#hero{position:absolute;left:46.3%;top:45.7%;transform:translateY(-50%);width:52%;pointer-events:none}
+#hero .eyebrow{font:500 clamp(10px,.78vw,14px)/1.25 var(--latin);letter-spacing:.33em;display:flex;align-items:center;gap:15px;margin:0 0 clamp(15px,2.35vh,28px) 5px}
+.eyebrow>span{width:37px;height:1px;background:currentColor}
+#hero h1{
+ display:block;font:300 min(6.93vw,12.1vh)/1.03 var(--light);letter-spacing:.006em;
+ margin:0 0 0 -.035em;white-space:nowrap;text-shadow:0 2px 20px #1028540c
+}
+.towerMeta{display:flex;align-items:center;margin:clamp(20px,3vh,36px) 0 0 4px;line-height:1.6;text-shadow:0 1px 12px #11204452}
+.towerMeta h2{letter-spacing:.13em;font-size:clamp(16px,1.32vw,26px);font-weight:500}
+#towerStats{font-size:clamp(11px,.91vw,16px);font-family:var(--latin),"Yu Gothic UI",sans-serif;letter-spacing:.072em;margin-left:1.6em;padding-left:1.55em;border-left:1px solid #ffffff9e;line-height:1.1}
+.go{position:relative;letter-spacing:.12em;font-size:14px;line-height:1.6;gap:22px;pointer-events:auto}
+#enterFloor{margin:clamp(25px,4.35vh,48px) 0 0 4px;text-shadow:0 1px 10px #111c39a1}
+.go span,.circle{display:inline-flex;align-items:center;justify-content:center;width:45px;height:45px;border:1px solid #ffffffa6;border-radius:50%;transition:color .28s,background-color .28s,transform .4s}
+.go span{width:48px;height:48px}
+.go:hover span{background:white;color:var(--navy);transform:translateX(5px)}
+.go svg,.circle svg{width:21px;height:21px}
+#floorTarget{position:absolute;left:35%;top:23%;transform:translateY(-50%);transition:top .28s ease-out,left .28s ease-out;z-index:2}
+#beacon{position:absolute;right:100%;top:50%;height:1px;background:#fff9dfc9;transform-origin:right;pointer-events:none;transition:width .28s ease-out,transform .28s ease-out}
+#beacon:before,#beacon:after{content:"";position:absolute;left:0;top:50%;transform:translate(-50%,-50%);border-radius:50%}
+#beacon:before{width:8px;height:8px;background:#fff;box-shadow:0 0 13px 4px #ffc561}
+#beacon:after{width:21px;height:21px;border:1px solid #fff9;animation:signal 3.4s ease-out infinite}
+@keyframes signal{0%,18%{scale:1;opacity:1}80%,100%{scale:1.85;opacity:0}}
+#beacon:after{transform-origin:0 0}
+#floorCard{display:flex;align-items:center;background:linear-gradient(114deg,#123569a6,#091e468f);border:1px solid #f5f8ff78;border-radius:9px;backdrop-filter:blur(19px);box-shadow:0 7px 24px #0b214533}
+#chooseLevel{flex-direction:column;align-items:flex-start;gap:4px;padding:11px 15px;line-height:1.26;text-align:left}
+#chooseLevel b{font:400 24px/1.06 var(--latin);letter-spacing:.015em}
+#chooseLevel span{font-size:10.5px;max-width:10.5em;letter-spacing:.035em}
+#floorCard>div{display:grid;align-self:stretch;border-left:1px solid #ffffff40}
+#floorCard>div button{width:34px;min-height:30px}
+#floorCard>div button:hover:enabled{background:#ffffff19}
+#floorCard>div button+button{border-top:1px solid #ffffff3d}
+#floorCard>div svg{width:15px;height:15px}
+#towerSelector{position:absolute;inset:auto var(--edge) max(23px,3.4vh) var(--edge)}
+.towerControls,.skyNotes,#buildingTabs,#sky .skyNotes>*,.visualNote{display:flex;align-items:center}
+.towerControls{gap:clamp(14px,2.8vw,54px)}
+.towerControls .circle{flex:none;border-color:#ffffff78}
+#buildingTabs{flex:1;position:relative;justify-content:space-between;gap:1.35vw}
+#buildingTabs:after{content:"";position:absolute;inset:auto 0 0;height:1px;background:var(--line);pointer-events:none}
+#buildingTabs button{color:#eceffad9;position:relative;font-size:clamp(12px,1.04vw,19px);gap:clamp(7px,.85vw,18px);padding:16px 0 clamp(15px,2.55vh,30px);letter-spacing:.055em;white-space:nowrap}
+#buildingTabs button:after{content:"";position:absolute;bottom:0;height:2px;background:white;inset-inline:0;transform:scaleX(0);transition:transform .45s}
+#buildingTabs button:is(:hover,[aria-pressed=true]){color:white}
+#buildingTabs button[aria-pressed=true]:after{transform:scaleX(1)}
+#explore .miniTower{height:clamp(27px,3.74vh,43px);width:auto;stroke-width:1.12;transition:transform .35s}
+#buildingTabs button:hover svg{transform:translateY(-4px)}
+.skyNotes{margin:clamp(13px,2.65vh,32px) 0 0;justify-content:space-between;font-size:11px;letter-spacing:.06em;color:#d9e3f1}
+#sky .skyNotes .swipeHint{display:none}
+.wheelHint{gap:7px}
+.wheelHint svg{height:17px;width:15px}
+#towerProgress{position:absolute;left:50%;transform:translateX(-50%);font:400 11px/1 var(--latin);letter-spacing:.21em;white-space:pre}
+.visualNote{gap:6px;font-size:11px;color:#c7d3e4;letter-spacing:.04em}
+.visualNote svg{width:14px;height:14px}
+
+/* The floor plate floats in a single, continuous space. */
+#floor{
+ --rail:clamp(236px,20vw,365px);--head:clamp(102px,14.4vh,158px);
+ --bottom-row:clamp(134px,19vh,210px);
+}
+#floorBackdrop{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 59% 75% at 67% 45%,#1e3a5d 0%,#102744 43%,#081b34 76%,#06152a 100%)
+}
+.floorHead{position:absolute;top:var(--head);left:var(--edge);width:calc(var(--rail) + 16px)}
+.textBack{gap:10px;font-size:13px;letter-spacing:.055em;min-height:32px;color:#dde7f7}
+.textBack svg{width:19px}
+.buildingPick{position:relative;display:flex;align-items:center;justify-content:space-between;padding:0 6px 0 0;margin:clamp(10px,1.86vh,25px) 0 0;font-size:clamp(17px,1.47vw,26px);font-weight:500;letter-spacing:.05em;min-height:40px;max-width:var(--rail);white-space:nowrap}
+.buildingPick select{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.buildingPick:has(:focus-visible){outline:2px solid var(--gold);outline-offset:2px}
+.buildingPick svg{width:17px}
+#levelRail{position:absolute;top:calc(var(--head) + 118px);left:var(--edge);width:var(--rail);max-height:calc(100% - var(--head) - 176px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#8c9bb955 transparent;touch-action:pan-y;overscroll-behavior:contain}
+#levelRail button{display:flex;justify-content:flex-start;align-items:center;text-align:left;border-top:1px solid #c9e2ff29;gap:clamp(9px,1.04vw,20px);width:100%;height:clamp(42px,5.48vh,66px);padding:0 6px 0 3px;font-size:clamp(12px,.94vw,17px);color:#b9c9dc;letter-spacing:.038em;position:relative;transition:background .26s,color .26s}
+#levelRail button:last-child{border-bottom:1px solid #c9e2ff29}
+#levelRail b{font:400 clamp(16px,1.27vw,23px)/1 var(--latin);display:block;width:2.28em;flex:none;transition:padding .25s}
+#levelRail svg{margin-left:auto;width:15px;display:none}
+#levelRail button:is(:hover,[aria-pressed=true]){background:linear-gradient(90deg,#ffdfb226,transparent);color:white}
+#levelRail [aria-pressed=true]:before{content:"";position:absolute;inset:0 auto 0 0;width:2px;background:var(--gold)}
+#levelRail [aria-pressed=true] b{color:var(--gold);padding-left:8px}
+#levelRail [aria-pressed=true] svg{display:block;color:var(--gold)}
+#levelRail button:focus-visible{outline-offset:-3px}
+#exhibit{position:absolute;inset:var(--bar) 0 var(--bottom-row) calc(var(--edge) + var(--rail) + 2.7vw);display:grid;place-items:center;overflow:hidden;container-type:size;isolation:isolate}
+#diorama{position:relative;width:min(91cqw,137cqh);aspect-ratio:3/2;transition:transform .54s cubic-bezier(.2,.74,.24,1)}
+#cutaway{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 29px 21px #00081980)}
+#landmarks{position:absolute;inset:0;pointer-events:none}
+#exhibit{touch-action:none}
+#exhibit.large{cursor:grab}
+#exhibit.dragging{cursor:grabbing}
+.dragging #diorama{transition:none}
+#explore .place{
+ position:absolute;display:block;z-index:1;pointer-events:auto;text-decoration:none;
+ width:26px;height:26px;transform:translate(-50%,-50%) scale(var(--cancel-scale,1));color:white;line-height:1.2
+}
+.place:before{content:"";position:absolute;top:50%;left:50%;height:var(--line-height);transform-origin:bottom;transform:translate(-50%,-100%) rotate(var(--angle));background:linear-gradient(white,#fff9);width:1px;box-shadow:0 0 4px #2229}
+.place:after{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:9px;height:9px;background:white;border-radius:100%;outline:1px solid #fff9;outline-offset:4px;box-shadow:0 1px 5px 3px #522307aa}
+.place.scene:after{background:#ffe9b7;box-shadow:0 0 12px 6px #fdb050}
+.place>span{display:flex;align-items:center;gap:12px;position:absolute;left:50%;top:50%;transform:translate(var(--sx),var(--sy));font-size:clamp(12px,.97vw,17px);letter-spacing:.035em;text-align:center;white-space:nowrap;padding:11px 15px;border:1px solid #ffffff69;background:#091426e6;backdrop-filter:blur(15px);border-radius:7px;box-shadow:0 4px 14px #050d1d40;transition:color .24s,background-color .24s}
+.place>span svg{width:15px;height:15px}
+.place.scene span svg{color:var(--gold)}
+.place:hover span,.place:focus-visible span{background:#1b3452;color:var(--gold);border-color:#fff}
+#modelControls{position:absolute;right:var(--edge);bottom:12px}
+#floorDetails{position:absolute;bottom:0;right:var(--edge);left:calc(var(--edge) + var(--rail) + 6vw);height:var(--bottom-row);display:flex;align-items:flex-start;justify-content:space-between;gap:3.1vw;padding-top:clamp(18px,3vh,42px);border-top:1px solid var(--line)}
+#floorTitle{font-weight:500;font-size:clamp(20px,min(1.95vw,3.75dvh),36px);letter-spacing:.05em;display:flex;align-items:center;gap:20px;line-height:1.3;white-space:nowrap}
+#floorTitle span{font:300 clamp(28px,min(2.74vw,5dvh),56px)/1 var(--light);color:var(--gold);letter-spacing:.015em}
+#floorInfo{max-width:43em;text-wrap:balance;color:#c1d0e5;font-size:clamp(13px,min(.99vw,1.84dvh),17px);margin-top:12px;letter-spacing:.04em;line-height:1.88}
+#floorActions{display:flex;align-items:flex-start;flex-direction:column;gap:15px;flex:none}
+#floorActions .go{gap:16px;white-space:nowrap}
+#floorActions .go span{width:37px;height:37px}
+#officialMap{color:#c4d6ec;display:flex;align-items:center;gap:10px;font-size:13px;letter-spacing:.065em;line-height:2;text-underline-offset:6px;text-decoration-color:#ffffff75;white-space:nowrap}
+#officialMap svg{height:15px;width:15px}
+#floor>.visualNote,#visit>.visualNote{position:absolute;left:var(--edge);bottom:max(21px,3.75vh)}
+
+/* Full-screen spot guide */
+#visit{background:var(--navy)}
+#visit:before{content:"";z-index:1;background:linear-gradient(#020b1b99,transparent 22%,transparent 48%,#030b1891 87%,#030918c9),linear-gradient(34deg,#040d1ebd,transparent 57%);pointer-events:none}
+#visit>*:not(#visitImage){position:absolute;z-index:2}
+#visit .textBack{top:calc(var(--bar) + 22px);left:var(--edge)}
+#visitContent{left:var(--edge);bottom:14.7%;width:min(54%,740px);text-shadow:0 1px 10px #0006}
+#visitLevel{font-size:clamp(13px,1vw,18px);letter-spacing:.13em}
+#visitTitle{font:300 clamp(40px,5.45vw,93px)/1.36 var(--light),"Yu Gothic UI","Meiryo",sans-serif;margin:10px 0 13px;letter-spacing:.045em}
+#visitText{max-width:34em;text-wrap:balance;letter-spacing:.06em;line-height:1.95;font-size:clamp(14px,1.07vw,20px)}
+#visitGuide{margin-top:clamp(19px,3.6vh,46px)}
+#visitSteps{right:var(--edge);bottom:12.5%;display:grid;justify-items:center;gap:20px}
+#visitCount{font:400 13px/1 var(--latin);letter-spacing:.07em;text-align:center;display:grid;justify-items:center;gap:11px}
+#visitCount span{height:32px;width:1px;background:#ffffff80}
+#visitSteps button{background:#0612223d}
+#visitSteps button:hover{background:#ffffff2b}
+
+@media(max-width:1130px){
+ :root{--edge:3.35vw}
+ #home{font-size:17px;gap:9px}
+ #home img{width:30px;height:34px}
+ #home small{font-size:7px}
+ header nav button{font-size:12px}
+ #utility{gap:12px}
+ #audioGuide{padding:0 13px;font-size:12px;height:38px}
+ .towerControls{gap:1.9vw}
+ #buildingTabs button{letter-spacing:0;font-size:12px}
+ #chooseLevel{padding-inline:10px}
+ #chooseLevel b{font-size:21px}
+ #floorCard>div button{width:31px}
+ #towerStats{margin-left:1em;padding-left:1em}
+ #floor{--rail:220px}
+ #floorDetails{left:calc(var(--edge) + var(--rail) + 4vw);gap:18px}
+ #floorInfo{line-height:1.72;letter-spacing:.02em}
+}
+@media(max-width:945px){
+ :root{--bar:68px}
+ #hero{left:46.8%}
+ #hero .eyebrow{margin:0 0 12px 2px;font-size:9px;gap:11px}
+ #hero .eyebrow>span{width:24px}
+ .towerMeta{margin:20px 0 0 2px}
+ .towerMeta h2{font-size:15px;letter-spacing:.05em}
+ #enterFloor{margin:25px 0 0 2px}
+ #enterFloor span{width:40px;height:40px}
+ #chooseLevel span{max-width:7.8em;font-size:10px}
+ .go{font-size:13px}
+ .towerControls .circle{width:36px;height:36px}
+ #buildingTabs button{flex-direction:column;gap:7px;font-size:11px;padding:8px 0 13px}
+ #floor{--rail:203px;--bottom-row:154px}
+ #floorTitle{font-size:18px;gap:12px}
+ #floorInfo{font-size:12px}
+ #floorActions .go{font-size:12px;gap:8px;letter-spacing:0}
+ #officialMap{font-size:12px;gap:6px;letter-spacing:.02em}
+ .place>span{font-size:11px;gap:5px;padding:10px}
+ #levelRail button{font-size:11.5px;gap:7px}
+ #diorama{width:min(96cqw,137cqh)}
+ #levelRail [aria-pressed=true] b{padding-left:3px}
+ .buildingPick{font-size:16px;letter-spacing:.025em}
+}
+@media(max-height:720px){
+ #floor{--head:calc(var(--bar) + 4px)}
+ .floorHead .buildingPick{margin-top:3px}
+ #levelRail{top:calc(var(--head) + 84px);max-height:calc(100% - var(--head) - 142px)}
+ #levelRail button{height:clamp(34px,5.9vh,44px)}
+ #floorDetails{padding-top:16px}
+ #floorInfo{margin-top:8px}
+ #floorActions{gap:10px}
+ #towerSelector{bottom:max(14px,2.35vh)}
+ .skyNotes{margin-top:1.8vh}
+ #visitContent{bottom:13%}
+ #visit .textBack{top:var(--bar)}
+}
+@media(max-aspect-ratio: 4/5), (max-width:650px) and (orientation:portrait){
+ :root{--edge:clamp(18px,5.25vw,50px);--bar:clamp(64px,8vh,94px)}
+ #home{font-size:clamp(15px,3.9vw,21px);gap:7px;letter-spacing:.07em}
+ #home small{font-size:clamp(6.3px,1.63vw,9px)}
+ #home img{width:clamp(25px,6.7vw,34px);height:auto}
+ #audioGuide{padding:0 12px;height:36px;font-size:11px;gap:6px}
+ #audioGuide svg{width:16px;height:17px}
+ #utility{gap:12px}
+ #openMenu{width:33px}
+ #openMenu svg{width:23px}
+ #sky{background:linear-gradient(#051b49,#073184 28%,#041127 65%)}
+ #skyImage{mask-image:linear-gradient(transparent,#000 9.7%)}
+ #skyShade{background:linear-gradient(#0313344a,transparent 35%,transparent 56%,#0513273d 65%,#051327c9 79%,#041127fa)}
+ #hero{position:static;transform:none;width:auto}
+ #hero .eyebrow{display:none}
+ #hero h1{position:absolute;left:var(--edge);top:13.5%;font-size:min(13.65vw,7.12dvh);line-height:1;letter-spacing:.012em}
+ #enterFloor{position:absolute;right:var(--edge);top:calc(13.5% + min(13.65vw,7.12dvh));height:min(13.65vw,7.12dvh);gap:12px;margin:0;font-size:clamp(12px,3vw,16px)}
+ #enterFloor span{width:min(9.75vw,5.6vh);height:min(9.75vw,5.6vh)}
+ .towerMeta{position:absolute;bottom:calc(var(--controls-height) + 19px);left:var(--edge);right:var(--edge);justify-content:space-between;margin:0;gap:8px}
+ .towerMeta h2{font-size:clamp(16px,4.8vw,26px);letter-spacing:.045em}
+ #towerStats{margin:0;padding:0;border:0;letter-spacing:.025em;font-size:clamp(11px,2.87vw,14px)}
+ #sky{--controls-height:calc(clamp(59px,8.4dvh,93px) + 34px + max(16px,env(safe-area-inset-bottom)))}
+ #towerSelector{bottom:0;height:var(--controls-height)}
+ .towerControls{gap:4vw}
+ .towerControls .circle{width:clamp(34px,9.4vw,47px);height:clamp(34px,9.4vw,47px);border-color:#ffffff8a}
+ .towerControls .circle svg{width:18px}
+ #buildingTabs button{height:clamp(59px,8.4dvh,93px);padding:0;width:19%;gap:0;color:#dae6fba6}
+ #buildingTabs button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #explore .miniTower{height:clamp(27px,4.15vh,46px)}
+ #buildingTabs button[aria-pressed=true]{color:white}
+ .skyNotes{font-size:10px;letter-spacing:.015em;margin-top:15px}
+ #sky .skyNotes .swipeHint{display:flex}
+ #sky .skyNotes .wheelHint,#sky .skyNotes #towerProgress{display:none}
+ .visualNote{font-size:10px;letter-spacing:0;gap:4px}
+ .visualNote svg{width:12px;height:12px}
+ #floorCard{background:#0b2143ac}
+ #floorCard>div button{min-height:34px;width:35px}
+ #chooseLevel{padding:8px 10px}
+ #chooseLevel b{font-size:22px}
+ #chooseLevel span{font-size:10px;max-width:7.55em}
+ #floor{--head:calc(var(--bar) + 1.3dvh);--bottom-row:clamp(210px,26dvh,286px)}
+ #floorBackdrop{background:radial-gradient(ellipse 105% 53% at 62% 44%,#234365,#0d233e 57%,#06152a)}
+ .floorHead{width:auto;right:var(--edge);display:flex;align-items:center;justify-content:space-between;gap:12px}
+ .textBack{font-size:12px;gap:6px}
+ .textBack svg{width:16px}
+ .buildingPick{font-size:clamp(15px,3.9vw,20px);letter-spacing:.03em;margin:0;gap:11px;padding:0}
+ #levelRail{inset:calc(var(--head) + 53px) var(--edge) auto;max-height:none;width:auto;display:flex;overflow:auto;scrollbar-width:none;touch-action:pan-x;overscroll-behavior:contain;border-bottom:1px solid var(--line)}
+ #levelRail button{width:auto;min-width:47px;flex:1 0 auto;height:45px;justify-content:center;padding:0 9px;border:0}
+ #levelRail button:last-child{border:0}
+ #levelRail button span,#levelRail button[aria-pressed] svg{display:none}
+ #levelRail button b,#levelRail button[aria-pressed=true] b{padding:0;width:auto;font-size:16px}
+ #levelRail [aria-pressed=true]:before{inset:auto 0 0;height:2px;width:auto}
+ #levelRail button:is(:hover,[aria-pressed=true]){background:linear-gradient(0deg,#ffdfb219,transparent)}
+ #exhibit{inset:calc(var(--head) + 102px) 0 var(--bottom-row)}
+ #diorama{width:min(98cqw,145cqh)}
+ .place>span{padding:9px 10px;gap:5px;font-size:11px;letter-spacing:0}
+ .place>span svg{width:13px;height:13px}
+ #modelControls{bottom:13px}
+ #floorDetails{inset:auto var(--edge) 0;padding-top:clamp(14px,2.1dvh,33px);display:block}
+ #floorTitle{font-size:clamp(18px,4.9vw,29px);letter-spacing:.02em;gap:14px}
+ #floorTitle span{font-size:clamp(26px,7.4vw,38px)}
+ #floorInfo{font-size:clamp(12px,3.4vw,16px);margin-top:10px;line-height:1.7;max-width:100%}
+ #floorActions{position:absolute;left:0;right:0;bottom:max(42px,5.45dvh);flex-direction:row;align-items:center;justify-content:space-between;gap:3px}
+ #floorActions .go{font-size:12px;gap:8px;letter-spacing:.01em}
+ #floorActions .go span{width:34px;height:34px}
+ .go span svg{width:18px}
+ #officialMap{font-size:12px;gap:6px}
+ #floor>.visualNote,#visit>.visualNote{bottom:max(13px,env(safe-area-inset-bottom))}
+ #visit:before{background:linear-gradient(#020b1bbb,transparent 30%,transparent 44%,#030b18be 81%,#030918f5)}
+ #visit .textBack{top:calc(var(--bar) + 9px)}
+ #visitContent{bottom:15%;width:calc(100% - 2 * var(--edge) - 54px)}
+ #visitTitle{font-size:clamp(26px,8.65vw,52px);letter-spacing:.015em;margin:12px 0;overflow-wrap:anywhere}
+ #visitText{font-size:clamp(13px,3.3vw,17px);letter-spacing:.022em}
+ #visitLevel{font-size:12px}
+ #visitGuide{margin-top:22px;gap:14px}
+ .go span,#visitSteps button{width:39px;height:39px}
+ #visitSteps{bottom:15%;gap:17px}
+}
+
+#skyVisual.lifted #skyImage{mask-image:linear-gradient(#000 81%,transparent)}
+#skyVisual.lower #skyShade{background:linear-gradient(#01102b82,transparent 23%,#0218350a 48%,#020f2880 78%,#041127e6),linear-gradient(90deg,transparent 32%,#081a3f73 56%,#06142c47)}
+#skyVisual.lower+#hero{filter:drop-shadow(0 1px 8px #06183055)}
+#skyVisual.lower+#hero .go{text-shadow:0 1px 4px #000,0 1px 11px #010819}
+#skyVisual.transition :is(#skyImage,#facade){transition:inset .48s ease,width .48s ease,height .48s ease}
+#skyVisual.transition #facade path{transition:d .42s ease}
+#skyVisual.transition+#hero{transition:filter .28s}
+@media (max-aspect-ratio:4/5),(max-width:650px) and (orientation:portrait){
+ #skyVisual.lifted #skyImage{mask-image:linear-gradient(transparent,#000 9.7%,#000 80%,transparent)}
+ #skyVisual.lower #skyShade{background:linear-gradient(#0313344a,transparent 35%,transparent 53%,#06152e63 69%,#041127f0)}
+ #skyVisual.lower+#hero{filter:none}
+}
+@media(max-width:365px) and (orientation:portrait){
+ #floorCard>div button{width:32px;min-height:31px}
+ #chooseLevel{padding-inline:7px}
+ #chooseLevel span{font-size:9px}
+ #home{font-size:14px;gap:6px}
+ #home small{font-size:5.9px}
+ #home img{width:22px}
+ #utility{gap:6px}
+ #audioGuide{padding:0 9px;font-size:10px;height:34px}
+ #sky .skyNotes .swipeHint,.skyNotes .visualNote{font-size:9px}
+ .towerMeta h2{letter-spacing:.01em}
+ #towerStats{font-size:10px}
+ #floorActions .go,#officialMap{font-size:11px;gap:6px}
+ #floorActions span{width:30px;height:30px}
+ #floorTitle{letter-spacing:0;gap:9px;font-size:16px}
+ #floorTitle span{font-size:23px}
+ #floorInfo{line-height:1.58}
+ .place>span{padding-inline:8px;gap:5px;font-size:10px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ :root{--bar:51px;--edge:3vw}
+ #home{font-size:14px;gap:6px}
+ #home img{width:23px;height:auto}
+ #home small{font-size:5.8px}
+ #audioGuide{height:32px;font-size:11px;padding:0 12px}
+ #openMenu svg{width:20px}
+ #hero{top:44%}
+ #hero .eyebrow{display:none}
+ #hero h1{font-size:min(6.3vw,12vh)}
+ .towerMeta{margin-top:12px}
+ .towerMeta h2{font-size:13px}
+ #enterFloor{font-size:12px;gap:11px;margin-top:13px}
+ #enterFloor span{width:33px;height:33px}
+ #chooseLevel b{font-size:17px}
+ #chooseLevel{padding:6px 8px}
+ #chooseLevel span{font-size:9px}
+ #floorCard>div button{width:29px;min-height:25px}
+ .towerControls .circle{height:30px;width:30px}
+ .towerControls .circle svg{width:17px}
+ #towerSelector{bottom:10px}
+ #buildingTabs button{gap:5px;font-size:10px;flex-direction:row;padding:6px 0 8px}
+ #explore .miniTower{height:21px}
+ .skyNotes{font-size:9px;margin-top:9px}
+ .wheelHint svg{height:12px;width:11px}
+ .skyNotes .visualNote{font-size:9px}
+ #floor{--rail:178px;--head:var(--bar);--bottom-row:109px}
+ .textBack{min-height:26px;font-size:11px}
+ .floorHead .buildingPick{min-height:29px;font-size:14px}
+ #levelRail{top:calc(var(--head) + 66px);max-height:calc(100% - var(--head) - 104px)}
+ #levelRail button{height:31px;font-size:10px}
+ #levelRail b{font-size:14px}
+ #floorDetails{padding-top:10px;gap:12px}
+ #floorTitle{font-size:16px;letter-spacing:.02em;gap:9px}
+ #floorTitle span{font-size:22px}
+ #floorInfo{margin-top:6px;font-size:11px;line-height:1.52;letter-spacing:0}
+ #floor>.visualNote,#visit>.visualNote{bottom:10px;font-size:9px}
+ #floorActions{gap:10px}
+ #floorActions .go,#officialMap{font-size:11px;gap:5px}
+ #floorActions .go span{width:30px;height:30px}
+ #modelControls{bottom:6px;right:var(--edge)}
+ .place>span{padding:8px;font-size:10px}
+ #visitContent{bottom:13%}
+ #visitLevel{font-size:11px}
+ #visitTitle{font-size:8vh;margin:3px 0 5px}
+ #visitText{font-size:12px;line-height:1.53}
+ #visitGuide{margin-top:11px;font-size:11px;gap:9px}
+ #visitSteps{gap:12px}
+ #visitCount{font-size:11px;gap:8px}
+ #visitCount span{height:15px}
+ #visitSteps button,#visitGuide span{width:33px;height:33px}
+}
+@media(max-width:740px) and (orientation:landscape){
+ #buildingTabs .miniTower{display:none}
+ .towerMeta h2{letter-spacing:0}
+ #towerStats{font-size:10px}
+ #floor{--rail:155px}
+ .buildingPick{font-size:12px}
+ #floorTitle{white-space:normal;font-size:14px}
+ #floorInfo{line-height:1.4;font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+
+/* Real-time geometry. Only draw while moving or when away from the initial angle. */
+#liveFloor{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;filter:drop-shadow(0 24px 19px #00081980);transition:opacity .32s}
+#cutaway{transition:opacity .35s}
+#diorama.live #liveFloor{opacity:1;transition:none}
+#diorama.live #cutaway{opacity:0;transition:none}
+#diorama.rotatable{cursor:grab}
+#diorama.orbiting{cursor:grabbing}
+#diorama.orbiting #landmarks{visibility:hidden}
+@media(max-height:560px) and (orientation:landscape),(max-height:650px) and (orientation:portrait),(max-width:700px) and (orientation:landscape){
+ #orbitHelp{display:none}
+ #modelControls{flex-direction:column;right:10px;bottom:50%;transform:translateY(50%);gap:6px}
+ #exhibit{padding-right:36px}
+}

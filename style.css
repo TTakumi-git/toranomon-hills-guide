@@ -1,0 +1,253 @@
+*{box-sizing:border-box}
+:root{
+ --ink:#11253c;--green:#155787;--muted:#53677c;--border:#dce4ed;
+ --shadow:0 18px 60px #071a3952,0 2px 12px #0a172725;
+ font:15px/1.65 "Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;
+ color:var(--ink);background:#07182f
+}
+body,h1,h2,h3,p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button,a,label.switch,select{cursor:pointer;touch-action:manipulation}
+button,a{transition:color .18s,background-color .18s,border-color .18s,box-shadow .18s}
+button{border:0;background:none;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600}
+button:hover,a:hover{color:var(--green)}
+button:disabled{cursor:default;opacity:.43}
+a{color:var(--green);text-underline-offset:3px}
+:focus-visible{outline:3px solid #4f9fcf;outline-offset:3px}
+i,svg{display:inline-flex;flex:none;align-items:center;justify-content:center}
+svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+header,nav,.panelHead,.dirHead,.tabs,.switch,.speak,form,.buttons,.sources{display:flex;align-items:center}
+header{justify-content:space-between}
+#home{text-align:left;line-height:1.3}
+#home small{display:block}
+nav button{height:42px}
+h2{font-size:21px;letter-spacing:.02em;line-height:1.5}
+h3{font-size:14px;letter-spacing:.045em}
+main{position:absolute;inset:0;height:100dvh;overflow:hidden}
+canvas{position:absolute;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+
+/* One guide panel for all views. Keep the close control within reach while
+   scrolling long answers, including on a phone with the keyboard open. */
+aside,dialog{
+ --surface:#f9fcff;--soft:#eaf1f8;--accent:#125387;--opposite:#fff;
+ background:var(--surface);border:1px solid var(--border);color:var(--ink);
+ border-radius:17px;box-shadow:var(--shadow);scrollbar-width:thin;
+ scrollbar-color:var(--border) transparent;overscroll-behavior:contain
+}
+body[data-time=night] :is(aside,dialog){
+ --surface:#0b203a;--soft:#182f4a;--ink:#f4f8ff;--muted:#bed0e5;--border:#344b67;
+ --green:#ffdda6;--accent:#ffdda6;--opposite:#132942;color-scheme:dark
+}
+body[data-time=morning] :is(aside,dialog){
+ --surface:#fffaf4;--soft:#f6eade;--ink:#382e32;--muted:#725853;--border:#e6d3c3;
+ --green:#944920;--accent:#864622
+}
+aside{
+ --pad:22px;position:fixed;z-index:15;right:var(--edge);top:var(--bar);
+ width:min(377px,calc(100% - 2 * var(--edge)));max-height:calc(100dvh - var(--bar) - 18px);
+ overflow:auto;padding:0 var(--pad) 14px;animation:guide-in .25s ease-out
+}
+@keyframes guide-in{from{transform:translateY(-8px);opacity:0}to{transform:none;opacity:1}}
+.panelHead,.dirHead{justify-content:space-between}
+.panelHead{
+ position:sticky;top:0;z-index:3;margin:0 calc(-1 * var(--pad));
+ padding:13px var(--pad);border-bottom:1px solid var(--border);background:var(--surface);gap:10px
+}
+.panelHead h2{display:flex;align-items:center;gap:8px;font-size:17px;letter-spacing:.05em}
+.panelHead h2 svg{width:22px;height:22px;stroke-width:1.9;color:var(--green)}
+.switch{font-size:12px;color:var(--muted);gap:7px;position:relative;font-weight:500;margin-left:auto}
+.switch input{position:absolute;right:0;opacity:0;width:34px}
+.switch span{position:relative;display:inline-block;border-radius:14px;background:#8895a5;width:34px;height:20px}
+.switch span:after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;background:var(--surface);border-radius:50%;transition:transform .15s}
+.switch input:checked+span{background:var(--accent)}
+.switch input:checked+span:after{transform:translateX(14px)}
+.switch input:focus-visible+span{outline:3px solid #249bbb}
+.x{width:34px;height:34px;background:var(--soft);border-radius:50%;flex-shrink:0}
+.x svg{width:17px}
+#intro{text-align:center;margin:23px 0}
+#intro h2{font-size:19px}
+#intro p{color:var(--muted);font-size:14px;line-height:1.7;margin-top:5px}
+#here{font-size:13px;margin:12px auto 0;border:1px solid var(--border);border-radius:9px;padding:9px 12px;color:var(--accent)}
+#here svg{width:17px}
+.speak{justify-content:center;gap:18px;margin:17px 0}
+#mic{width:68px;height:68px;flex:none;border-radius:50%;color:var(--opposite);background:var(--accent);box-shadow:0 0 0 7px var(--soft)}
+#mic:hover,.primary:hover,#next:hover{filter:brightness(1.1);color:var(--opposite)}
+#mic span{display:flex}
+#mic svg{width:30px;height:30px;stroke-width:1.7}
+#mic.active{background:#c65545;box-shadow:0 0 0 6px var(--soft);color:white}
+#mic-shape[data-icon=stop] svg{fill:currentColor;width:25px}
+.waveBars{display:flex;align-items:center;gap:3px;justify-content:center}
+.waveBars:last-child{transform:scaleX(-1)}
+.waveBars b{background:var(--accent);width:2px;display:block;border-radius:4px}
+#conversation{margin:15px auto;display:flex;font-size:13px;gap:6px;color:var(--green);letter-spacing:.035em;min-height:27px}
+#conversation:before{content:"";width:7px;height:7px;border:1.6px solid;border-radius:50%}
+#conversation[aria-pressed=true]{color:#e5806d}
+#conversation[aria-pressed=true]:before{background:currentColor}
+form{border:1px solid var(--border);border-radius:11px;padding:5px 7px 5px 15px;background:var(--soft)}
+form:focus-within{border-color:var(--green)}
+#input{width:100%;min-width:0;background:transparent;border:0;outline:none;padding:0;font-size:15px}
+#input::placeholder{color:var(--muted)}
+form button{border-radius:10px;width:36px;height:36px;color:var(--green);flex:none}
+form button:hover{background:var(--surface)}
+form svg{width:21px;height:21px}
+#note:not(:empty),#voice-status{font-size:13px;margin-top:10px;color:var(--green)}
+#meter{height:5px;background:var(--soft);margin:5px 0}#meter-fill{height:100%;transform-origin:left;background:var(--green)}
+#voice-status button{padding:7px 18px;border:1px solid var(--border);border-radius:10px;margin-right:8px}
+audio{max-width:100%}
+#suggestions{border-top:1px solid var(--border);padding-top:15px;margin-top:17px}
+.suggestHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#guideDirectory{min-height:30px;gap:6px;font-size:12px;color:var(--accent)}
+#guideDirectory svg{width:16px}
+#guideDirectory:hover{text-decoration:underline}
+#questions{margin-top:4px}
+#questions button,#entries button{
+ display:flex;width:100%;justify-content:flex-start;gap:11px;text-align:left;font-size:14px;font-weight:500;min-height:48px
+}
+#questions button+button,#entries button{border-top:1px solid var(--border)}
+.sym{width:31px;height:31px;display:grid;place-items:center;background:var(--soft);color:var(--accent);border-radius:9px;flex:none}
+.sym svg{width:18px;height:18px;stroke-width:1.5}
+.arrow{margin-left:auto;color:var(--muted)}.arrow svg{width:16px}
+#answer{position:relative;margin-top:13px}
+#answer h2{margin:6px 0;overflow-wrap:anywhere}
+#answer p{line-height:1.8;font-size:14px}
+.answerNav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.answerNav button{min-height:36px;font-size:13px;color:var(--green);white-space:nowrap}
+.answerNav .toTower{margin-left:auto;gap:6px;padding:5px 10px;border:1px solid var(--border);border-radius:9px;background:var(--soft)}
+.toTower svg{width:16px;height:16px}
+.toTower:hover{color:var(--opposite);background:var(--accent)}
+.back:hover{text-decoration:underline;text-underline-offset:3px}
+.asked{color:var(--muted);overflow-wrap:anywhere;margin-top:6px}
+.badge{color:var(--green);font-size:12px;display:block;font-weight:600;margin-top:8px}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:15px 0 8px}
+.actions button,dialog button:not(.x){padding:8px 12px;border-radius:9px;font-size:13px;border:1px solid var(--border)}
+.primary,.actions .primary{color:var(--opposite);background:var(--accent);border-color:transparent}
+.external{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600}
+.external svg{width:14px;height:14px}
+.answered .waveBars{display:none}
+.answered #askBox{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.answered #mic{width:46px;height:46px;box-shadow:none}
+.answered #mic svg{width:23px;height:23px}
+.answered .speak,.answered #conversation{margin:0}
+.answered #conversation{order:3;font-size:12px}
+.answered form{flex:1;min-width:142px}
+.answered #note:not(:empty),.answered #voice-status{width:100%;margin:0}
+#note:empty,.asked:empty{display:none}
+#askBox.unresolved #note:not(:empty){background:var(--soft);padding:8px 12px;border-radius:9px}
+#answer .floorLink,.localFloor{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;text-decoration:none;color:var(--green);padding:8px 0;justify-content:flex-start;width:100%}
+.floorLink svg,.localFloor svg{width:16px;height:16px}
+#answer .floorLink{color:var(--muted);font-size:12px}
+.floorLink svg:last-child,.localFloor svg:last-child{width:14px;margin-left:auto}
+#answer .floorLink:hover,.localFloor:hover{text-decoration:underline}
+
+/* In a wide layout the spoken guide can replace the left-hand list
+   without obscuring the building or its floor model. */
+@media(min-width:986px) and (min-aspect-ratio:4/5){
+ body:is([data-view=map],[data-view=floor]) #guidePanel:not(.folded){
+   --pad:clamp(14px,1.25vw,22px);left:clamp(14px,1.45vw,40px);
+   right:auto;width:clamp(314px,25vw,377px)
+ }
+ body:has(#guidePanel:not([hidden],.folded)) :is(#areaIntro,#floor .floorHead,#levelRail,#legend,#floor>.visualNote){visibility:hidden}
+}
+#guidePanel:not(.folded) #miniPlay,
+#guidePanel:not(.answered) #foldGuide,
+#guidePanel:has(#mic.active,#conversation[aria-pressed=true],#player:not([hidden])) #foldGuide{display:none}
+.answered .panelHead{gap:6px}
+.answered:not(.folded) .panelHead h2{font-size:15px;letter-spacing:0;white-space:nowrap}
+.answered:not(.folded) .panelHead h2 i{display:none}
+.answered .switch{gap:5px;font-size:11px;white-space:nowrap}
+#guidePanel.folded{
+ --pad:12px;top:var(--bar);bottom:auto;left:auto;right:var(--edge);
+ width:min(322px,calc(100% - 2 * var(--edge)));border-radius:28px;padding-bottom:0;overflow:hidden
+}
+#guidePanel.folded :is(#content,#askBox,#suggestions,.switch){display:none}
+.folded .panelHead{border:none;padding:8px 8px 8px 15px}
+.folded .panelHead h2{min-width:0;margin-right:auto;font-size:14px;letter-spacing:.02em}
+#guideTitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.folded #foldGuide svg{transform:rotate(180deg)}
+#miniPlay{background:var(--accent);color:var(--opposite)}
+
+/* Directory, menus and voice settings */
+dialog{padding:27px;max-width:min(470px,92vw);max-height:87dvh;width:100%;font-size:14px;line-height:1.8;overflow:auto}
+dialog::backdrop{background:#04112585;backdrop-filter:blur(5px)}
+dialog h2{margin:0 32px 18px 0}dialog h3{margin:19px 0 8px}
+dialog p{margin:10px 0;color:var(--muted)}
+dialog .x{position:absolute;top:21px;right:21px}
+.buttons,.sources{gap:10px;flex-wrap:wrap;margin:16px 0 3px}
+dialog label{display:flex;justify-content:space-between;align-items:center;margin:15px 0}
+dialog select{width:60%;min-width:160px;border:1px solid var(--border);border-radius:9px;padding:9px 12px;background:var(--soft)}
+details{margin-top:16px}summary{cursor:pointer}
+#short{background:var(--soft);padding:12px;border-radius:10px}
+#gguf,progress{width:100%}
+#directory{max-width:min(94vw,1060px);height:min(82dvh,800px)}
+#directory[open]{display:flex;flex-direction:column}
+#filters{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 16px}
+#filters button{font-size:13px;background:var(--soft);padding:6px 13px;border-radius:20px;border:none}
+#filters .on{background:var(--accent);color:var(--opposite)}
+#entries{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,268px),1fr));align-content:start;overflow:auto;column-gap:22px;padding:4px}
+#entries button{padding:10px 0;border-inline:none;border-bottom:0;border-radius:0}
+#entries small{display:block;font-size:11px;color:var(--muted);font-weight:500}
+#entries .sym{width:36px;height:36px}
+#tourList button{display:flex;text-align:left;justify-content:flex-start;gap:12px;padding:14px 12px;width:100%;margin-top:10px;font-size:15px}
+#tourList small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+#tour{margin-top:13px;padding:10px 13px;background:var(--soft);border-radius:11px;color:var(--accent);font-size:13px;font-weight:600}
+#tour div{display:flex;align-items:center;gap:12px;margin-top:5px}
+#tour button{height:30px}
+#exitTour{margin-right:auto;color:var(--muted);font-size:12px}
+#tour #next{padding:0 8px 0 12px;border-radius:9px;gap:2px;background:var(--accent);color:var(--opposite)}
+#next svg{width:15px}
+.touring #answer .back{display:none}
+
+@media(max-width:620px) and (orientation:portrait){
+ aside{
+   --pad:18px;inset:auto 0 0;width:100%;max-height:min(74dvh,calc(100dvh - var(--bar)));border-radius:20px 20px 0 0;
+   padding-bottom:max(16px,env(safe-area-inset-bottom));box-shadow:0 -6px 40px #07162848
+ }
+ .panelHead{padding-block:12px}
+ .panelHead h2{font-size:16px}
+ #intro{margin:15px 0 12px;text-align:left}
+ #intro h2,#answer h2{font-size:18px}
+ #intro p,.waveBars{display:none}
+ #askBox{display:flex;align-items:center;gap:10px;flex-wrap:wrap;scroll-margin-bottom:12px}
+ #mic,.answered #mic{width:45px;height:45px;box-shadow:none}
+ #mic svg{width:22px;height:22px}
+ .speak,.answered .speak{margin:0}
+ #conversation{order:3;font-size:12px;margin:0}
+ form{flex:1;min-width:150px}#input{font-size:16px}
+ #note:not(:empty),#voice-status{width:100%;margin:0}
+ #suggestions{padding-top:10px;margin-top:12px}
+ #questions{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px}
+ #questions button,#questions button+button{min-height:36px;font-size:12px;gap:5px;padding:5px 10px;border:1px solid var(--border);width:auto;border-radius:19px}
+ #questions .sym{background:none;width:auto;height:auto}
+ #questions .arrow{display:none}
+ h3{font-size:13px}
+ #answer{margin-top:10px}
+ #answer p{font-size:13px;line-height:1.65}
+ .actions{margin:10px 0 6px}
+ .actions button{padding:7px 10px}
+ #tour{padding:8px 10px;font-size:12px}
+ #tour div{margin-top:3px}
+}
+@media(max-width:365px){
+ aside{--pad:13px}
+ .switch{font-size:11px}
+ .actions{gap:6px}.actions button{padding:7px 8px}
+}
+@media(max-width:760px),(max-height:550px){
+ dialog{padding:20px}
+ dialog .x{top:16px;right:16px}
+ #directory{height:91dvh;max-height:91dvh;padding:14px}
+ #directory h2{font-size:18px;margin:5px 0 15px 4px}
+ #filters{flex-wrap:nowrap;overflow-x:auto;flex:none;scrollbar-width:none;margin:0 0 12px}
+ #filters button{white-space:nowrap;padding:6px 11px;font-size:12px}
+}
+@media(max-height:550px){
+ aside{--pad:16px;max-height:calc(100dvh - var(--bar) - 5px)}
+ .panelHead{padding-block:7px}
+ #intro{margin:14px 0}
+ #mic{width:49px;height:49px}
+ .speak{margin:10px 0}
+ #conversation{margin:12px auto}
+ #suggestions{margin-top:12px;padding-top:12px}
+}

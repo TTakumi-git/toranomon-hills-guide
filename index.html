@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>虎ノ門ヒルズ 立体ガイド｜TORANOMON HILLS GUIDE</title>
+<meta name="description" content="虎ノ門ヒルズの5棟を外観からフロアまで立体図と日本語音声で案内。タワーや駅、食事、アート、館内設備を探せる非公式ガイドです。">
+<meta name="theme-color" content="#081c35">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="explore.css"><link rel="stylesheet" href="area.css">
+<script defer src="points.js"></script><script defer src="microphone.js"></script>
+<script defer src="narration.js"></script><script defer src="semantic.js"></script>
+<script type="module" src="app.js"></script>
+</head>
+<body data-view="map" data-time="night">
+<header>
+  <button id="home" aria-label="虎ノ門ヒルズ ガイドのトップ">
+    <img src="mark.svg" alt="" width="39" height="42">
+    <span>虎ノ門ヒルズ<small>TORANOMON HILLS GUIDE</small></span>
+  </button>
+  <nav aria-label="メイン">
+    <button data-to="map" aria-current="page">エリアマップ</button>
+    <i data-i="arrow"></i>
+    <button data-to="sky">タワー</button>
+    <i data-i="arrow"></i>
+    <button data-to="floor">フロアガイド</button>
+    <button data-open="tours"><span>おすすめ</span>コース</button>
+  </nav>
+  <div id="utility">
+    <div id="daylight" role="group" aria-label="時間帯を選ぶ">
+      <button data-time="morning" aria-pressed="false" title="朝の景色"><i data-i="sunrise"></i>朝</button>
+      <button data-time="day" aria-pressed="false" title="昼の景色"><i data-i="sun"></i>昼</button>
+      <button data-time="night" aria-pressed="true" title="晩の景色"><i data-i="moon"></i>晩</button>
+    </div>
+    <button id="audioGuide" aria-controls="guidePanel" aria-expanded="false" aria-label="音声ガイド" title="音声ガイド"><i data-i="wave"></i><span>音声<span>ガイド</span></span></button>
+    <button id="openMenu" data-open="menu" aria-label="メニューを開く" aria-haspopup="dialog"><i data-i="menu"></i></button>
+  </div>
+</header>
+
+<main id="guideMap" aria-label="エリアマップ">
+  <div id="map">
+    <canvas aria-label="虎ノ門ヒルズ立体概略図。建物や棟名を選ぶと音声ガイドが開きます。"></canvas>
+    <div id="labels"></div>
+  </div>
+  <section id="areaIntro">
+    <div>
+      <p class="eyebrow"><span></span>TORANOMON HILLS</p>
+      <h1 id="areaTitle" tabindex="-1" aria-label="エリアマップ">AREA MAP</h1>
+      <p id="areaHint">建物を選んで音声案内を聞く</p>
+    </div>
+    <div id="areaTowers" role="group" aria-label="建物の音声ガイド"></div>
+    <button id="listTab" data-to="list" aria-haspopup="dialog"><i data-i="list"></i>スポット一覧<i data-i="arrow"></i></button>
+  </section>
+  <div id="controls" class="camera" role="group" aria-label="エリアマップの操作">
+    <span id="mapHelp">ドラッグで回転</span>
+    <button id="flat" class="circle" title="平面・立体を切り替え" aria-label="平面図を表示" aria-pressed="false">2D</button>
+    <button id="reset" class="circle" title="全体を表示" aria-label="全体を表示"><i data-i="fit"></i></button>
+    <button id="rotate" class="circle" title="45度回転" aria-label="地図を回転"><i data-i="rotate"></i></button>
+    <button id="zoomOut" class="circle" title="縮小" aria-label="地図を縮小"><i data-i="minus"></i></button>
+    <button id="zoomIn" class="circle" title="拡大" aria-label="地図を拡大"><i data-i="plus"></i></button>
+  </div>
+  <button id="legend" class="visualNote" data-open="help">概略図・非公式ガイド<i data-i="help"></i></button>
+</main>
+<main id="explore" hidden>
+  <section id="sky" class="view" aria-label="タワーを選ぶ" hidden>
+    <div id="skyVisual" aria-hidden="true">
+      <div id="skyImage"></div>
+      <div id="skyShade"></div>
+      <svg id="facade" viewBox="0 0 1672 941" preserveAspectRatio="none">
+        <path id="highlight"/><path id="rim"/>
+      </svg>
+      <div id="touchTower"></div>
+    </div>
+    <div id="hero">
+      <p class="eyebrow"><span></span>TOKYO, JAPAN</p>
+      <h1 id="city" tabindex="-1">TORANOMON<br>HILLS</h1>
+      <div class="towerMeta"><h2 id="currentBuilding"></h2><span id="towerStats"></span></div>
+      <button id="enterFloor" class="go" data-to="floor">フロアを探索<span><i data-i="forward"></i></span></button>
+    </div>
+    <div id="floorTarget">
+      <div id="beacon"></div>
+      <div id="floorCard">
+        <button id="chooseLevel" data-to="floor" aria-live="polite" aria-atomic="true"><b id="levelNumber"></b><span id="levelName"></span></button>
+        <div><button id="above" aria-label="上の階"><i data-i="up"></i></button>
+        <button id="below" aria-label="下の階"><i data-i="down"></i></button></div>
+      </div>
+    </div>
+    <div id="towerSelector">
+      <div class="towerControls">
+        <button class="circle" id="prevTower" aria-label="前の建物"><i data-i="back"></i></button>
+        <div id="buildingTabs" role="group" aria-label="建物を切り替える"></div>
+        <button class="circle" id="nextTower" aria-label="次の建物"><i data-i="forward"></i></button>
+      </div>
+      <div class="skyNotes">
+        <span class="wheelHint"><i data-i="mouse"></i>スクロールで階を選択</span>
+        <span class="swipeHint">左右にスワイプで建物を切替</span>
+        <span id="towerProgress"></span>
+        <button data-open="help" class="visualNote">外観イメージ・非公式ガイド<i data-i="help"></i></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="floor" class="view" aria-label="フロアガイド" hidden>
+    <div id="floorBackdrop"></div>
+    <div class="floorHead">
+      <button class="textBack" data-to="sky"><i data-i="back"></i>外観に戻る</button>
+      <div class="buildingPick">
+        <span id="floorBuilding"></span><i data-i="down"></i>
+        <select id="chooseBuilding" aria-label="建物を変更"></select>
+      </div>
+    </div>
+    <div id="levelRail" role="group" aria-label="フロアを選択"></div>
+    <div id="exhibit">
+      <div id="diorama"><img id="cutaway" alt="" draggable="false"><canvas id="liveFloor" aria-hidden="true"></canvas><div id="landmarks"></div></div>
+      <div id="modelControls" class="camera" role="group" aria-label="立体図の操作">
+        <span id="orbitHelp" hidden>ドラッグで回転</span>
+        <button id="homeAngle" class="circle" aria-label="正面に戻す" title="全体を表示"><i data-i="fit"></i></button>
+        <button id="spin" class="circle" aria-label="立体図を回転" title="45度回転" hidden><i data-i="rotate"></i></button>
+        <button id="shrinkModel" class="circle" aria-label="立体図を縮小" title="縮小" disabled><i data-i="minus"></i></button>
+        <button id="expandModel" class="circle" aria-label="立体図を拡大" title="拡大"><i data-i="plus"></i></button>
+      </div>
+    </div>
+    <div id="floorDetails">
+      <div><h2 id="floorTitle" tabindex="-1" aria-live="polite"></h2><p id="floorInfo"></p></div>
+      <div id="floorActions">
+        <button class="go" id="seePlace">スポットを見る<span><i data-i="forward"></i></span></button>
+        <a id="officialMap" target="_blank" rel="noopener"></a>
+      </div>
+    </div>
+    <button class="visualNote" data-open="help">立体図はイメージです<i data-i="help"></i></button>
+  </section>
+
+  <section id="visit" class="view" aria-label="スポットを巡る" hidden>
+    <div id="visitImage" aria-hidden="true"></div>
+    <button class="textBack" id="backFloor"><i data-i="back"></i>フロアに戻る</button>
+    <div id="visitContent">
+      <p id="visitLevel"></p>
+      <h2 id="visitTitle" tabindex="-1" aria-live="polite"></h2>
+      <p id="visitText"></p>
+      <button id="visitGuide" class="go">スポットの音声ガイド<span><i data-i="wave"></i></span></button>
+    </div>
+    <div id="visitSteps">
+      <button class="circle" id="prevVisit" aria-label="前のスポット"><i data-i="up"></i></button>
+      <span id="visitCount"></span>
+      <button class="circle" id="nextVisit" aria-label="次のスポット"><i data-i="down"></i></button>
+    </div>
+    <button class="visualNote" data-open="help">風景はイメージです<i data-i="help"></i></button>
+  </section>
+</main>
+
+<dialog id="menu" aria-label="サイトメニュー">
+  <button class="x" aria-label="閉じる"><i data-i="close"></i></button>
+  <h2>メニュー</h2>
+  <div class="menuList">
+    <button data-to="map"><i data-i="map"></i>エリアマップ</button>
+    <button data-to="sky"><i data-i="tower"></i>タワーを選ぶ</button>
+    <button data-to="floor"><i data-i="layers"></i>フロアガイド</button>
+    <button data-to="list"><i data-i="list"></i>スポット一覧</button>
+    <button data-open="tours"><i data-i="route"></i>おすすめコース</button>
+    <button data-open="settings"><i data-i="settings"></i>音声設定</button>
+    <button data-open="help"><i data-i="help"></i>使い方・出典</button>
+    <a href="https://www.toranomonhills.com/floor_map/" target="_blank" rel="noopener"><i data-i="out"></i>公式フロアマップ</a>
+  </div>
+</dialog>
+<dialog id="directory" aria-labelledby="directoryTitle">
+<div class="dirHead"><h2 id="directoryTitle">スポット一覧</h2><button class="x" aria-label="閉じる"><i data-i="close"></i></button></div>
+<div id="filters"></div><div id="entries"></div>
+</dialog>
+<aside id="guidePanel" aria-label="音声ガイド" hidden>
+<div class="panelHead">
+<h2><i data-i="wave"></i><span id="guideTitle">音声ガイド</span></h2>
+<label class="switch">自動読み上げ<input type="checkbox" id="auto" checked><span></span></label>
+<button id="miniPlay" class="x" aria-label="案内を聞く"><i data-i="play"></i></button>
+<button id="foldGuide" class="x" aria-expanded="true" aria-controls="content askBox suggestions" aria-label="音声ガイドをたたむ" title="音声ガイドをたたむ"><i data-i="down"></i></button>
+<button id="closeGuide" class="x" aria-label="音声ガイドを閉じる"><i data-i="close"></i></button>
+</div>
+<div id="content">
+<div id="intro">
+<h2>どこへ行きたいですか？</h2>
+<p>声や文字で質問できます。</p>
+<button id="here"></button>
+</div>
+<section id="tour" hidden></section>
+<article id="answer" hidden aria-live="polite"></article>
+</div>
+<div id="askBox">
+<div class="speak">
+<div class="waveBars" aria-hidden="true"></div>
+<button id="mic" aria-label="音声で質問" title="音声で質問"><span id="mic-shape"><i data-i="mic"></i></span></button>
+<div class="waveBars" aria-hidden="true"></div>
+</div>
+<button id="conversation" aria-pressed="false">会話モード</button>
+<form id="ask"><input id="input" maxlength="120" aria-label="質問を入力" placeholder="文字で質問" autocomplete="off" enterkeyhint="send"><button aria-label="質問を送信" title="送信"><i data-i="send"></i></button></form>
+<p id="note" role="status"></p>
+<audio id="player" hidden controls></audio>
+<div id="voice-status" hidden><div id="voice-state" role="status"></div><div id="meter"><div id="meter-fill"></div></div>
+<button id="finish-voice">送信</button><button id="cancel-voice">中止</button></div>
+</div>
+<section id="suggestions">
+<div class="suggestHead"><h3>よくある質問</h3><button id="guideDirectory" aria-haspopup="dialog"><i data-i="list"></i>スポット一覧</button></div>
+<div id="questions"></div>
+</section>
+</aside>
+<dialog id="tours"><button class="x" aria-label="閉じる"><i data-i="close"></i></button><h2>おすすめコース</h2>
+<p>虎ノ門ヒルズ駅を出発点に、順番にスポットをご案内します。移動の際は現地の案内表示をご確認ください。</p>
+<div id="tourList"></div></dialog>
+<dialog id="privacy"><h2 id="voice-title"></h2><p id="voice-copy"></p>
+<p>音声認識はこの端末内で行います。音声は外部に送信しません。初回は認識用に約18 MBを取得します。</p>
+<p id="mic-code"></p><a id="direct-guide" target="_blank" href="./">ブラウザで直接開く</a>
+<div class="buttons"><button class="primary" id="agree"></button><button id="dictate">文字で質問</button><button id="cancel">閉じる</button></div></dialog>
+<dialog id="settings"><button class="x" aria-label="閉じる"><i data-i="close"></i></button><h2>音声設定</h2>
+<label>声<select id="voice"><option value="mio">みお</option><option value="yamato">やまと</option></select></label>
+<label>話し方<select id="tone"><option value="standard">標準</option><option value="soft">やわらかく</option><option value="clear">はっきり</option></select></label>
+<button class="primary" id="preview">試聴する</button>
+<h3>端末内のモデル</h3><p id="ttsStatus">音声合成は最初の再生時に準備します。</p><p id="searchStatus">意味検索は質問に応じて準備します。</p>
+<p>初回のみ音声合成に約11 MB、音声認識に約18 MB、意味検索に約53 MBを読み込みます。端末の設定により再取得する場合があります。</p>
+</dialog>
+<dialog id="help"><button class="x" aria-label="閉じる"><i data-i="close"></i></button>
+<h2>ガイドの使い方</h2>
+<h3>エリアから各階へ</h3><p>エリアマップで建物や棟名を選ぶと、その棟の紹介が流れます。自動読み上げがオフのときは「聞く」を押してください。「質問に戻る」の右にある「タワーを見る」で、選んだ棟の外観に移ります。スクロールや上下の矢印で階を選び、階数を押すと立体図が開きます。図のラベルからスポットや別の階、公式図へ進めます。風景は上下のスワイプでも切り替えられます。</p>
+<h3>視点と時間帯</h3><p>地図とフロアの立体図は、ドラッグで回転、ピンチやホイール、＋と−で拡大縮小できます。拡大中や平面図ではドラッグで移動します。回転ボタンは1回45度です。端末によってフロアは静止画になります。画面上部の「朝・昼・晩」でガイド全体の光を切り替えられます。</p>
+<h3>声や文字で聞く</h3><p>どの画面でも「音声ガイド」から「虎ノ門横丁は何階？」などと質問できます。回答の右上の矢印でパネルをたたむと、読み上げを聞きながら別の画面へ進めます。会話モードでは自動読み上げの設定にかかわらず回答を読み上げ、次の質問を待ちます。「おしまい」で終了します。おすすめコースでは「次へ」「前へ」と話して順番に案内を聞けます。</p>
+<p>質問と音声は端末内で処理します。意味検索や音声認識の結果が違うときはスポット一覧をご利用ください。音声合成が使えない場合は端末内の日本語音声を試します。</p>
+<h3>地図と情報について</h3>
+<p>このサイトは非公式です。外観やスポットの風景はAIで生成したイメージです。立体図は施設の特徴を表す独自のCGで、位置・形状・縮尺・店舗配置は実際とは異なります。案内する階は一般の方向けの主なフロアです。正確な経路や設備の位置は<a href="https://www.toranomonhills.com/floor_map/" target="_blank" rel="noopener">公式フロアマップ</a>をご覧ください。番号はこのガイド内の番号です。施設の利用条件や通行の可否は現地表示と公式情報を優先してください。</p>
+<div class="sources"><a href="https://www.toranomonhills.com/about/">虎ノ門ヒルズについて</a><a href="https://www.toranomonhills.com/park_green/">緑・広場</a><a href="https://www.toranomonhills.com/access/">アクセス</a><a href="https://www.toranomonhills.com/information/">施設情報</a><a href="https://www.tokyonode.jp/access_info/">東京ノード</a></div>
+<h3>技術とクレジット</h3>
+<p><a href="https://github.com/afjk/gyoen-guide">afjk / 新宿御苑 立体ガイド</a> の日本語音声・検索・言い換え技術を利用しています。</p>
+<div class="sources"><a href="asr/SOURCES.txt">chibi-asr</a><a href="search/SOURCES.txt">Ruri v3 30M</a><a href="tts/SOURCES.txt">chibi-yomi / chibi-tts</a><a href="qwen/SOURCES.txt">Qwen3-0.6B</a></div></dialog>
+<dialog id="rewrite"><button class="x" aria-label="閉じる"><i data-i="close"></i></button><h2>短く言い換える</h2>
+<p id="original"></p><h3 id="shortLabel">短い案内の例</h3><p id="short"></p>
+<button id="listenShort">読み上げる</button>
+<p>Qwen3-0.6B が質問に合わせ、案内に含まれる事実を使って短い一文を生成します。初回は Hugging Face からモデル約397 MBと、このサイトから実行ファイルを取得します。処理は端末内で行います。</p>
+<progress hidden id="progress" max="1"></progress><p role="status" id="rewriteStatus"></p>
+<div class="buttons"><button class="primary" id="generate">端末で生成する</button><button id="erase">モデルを削除</button></div>
+<details><summary>保存したモデルを使う</summary><p><a id="download" href="https://huggingface.co/unsloth/Qwen3-0.6B-GGUF/resolve/50968a4468ef4233ed78cd7c3de230dd1d61a56b/Qwen3-0.6B-Q4_K_M.gguf">指定のGGUFファイル</a>を選択すると生成を開始します。</p><input id="gguf" type="file" accept=".gguf"></details></dialog>
+</body></html>

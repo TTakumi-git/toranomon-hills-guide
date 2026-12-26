@@ -1,0 +1,21 @@
+虎ノ門ヒルズガイドの端末内日本語認識
+
+chibi-asr  /  simulacra-inc  /  Apache License 2.0
+https://github.com/simulacra-inc/chibi-asr
+https://huggingface.co/simulacra-inc/chibi-asr
+File at revision bee9f64dd4298ae1edae0ddcab22ff058512387f
+https://huggingface.co/simulacra-inc/chibi-asr/resolve/bee9f64dd4298ae1edae0ddcab22ff058512387f/chibi-runtime/chibi-asr-int4.gguf
+Renamed to chibi-asr-int4.bin for static hosting, file bytes unchanged.
+
+chibi-runtime 0.4.0  /  simulacra-inc  /  Apache License 2.0
+https://github.com/simulacra-inc/chibi-runtime
+https://www.npmjs.com/package/chibi-runtime/v/0.4.0
+Unmodified dist/asr/web/simd/chibi_asr.js and chibi_asr_bg.wasm.
+The integration worker, worker.js, includes a guide-specific homophone dictionary.
+
+License for the bundled third-party components: LICENSE.txt
+
+SHA-256
+1d64ede8a7e205bdfc69b4dc04fdbd890b17923ac7dbd490b4057d20a16abb05  chibi-asr-int4.bin
+4008cdad61cef75880a1077b1d0783caf1d4134c3fc1569e6de127ee86248fe4  chibi_asr.js
+11d920514e2bc84df4b68d75b9c8b68fb986f543e529423c829b21b56325017f  chibi_asr_bg.wasm
