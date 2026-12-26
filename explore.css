@@ -38,6 +38,14 @@ header nav button:is(:hover,[aria-current]):after{transform:scaleX(1)}
 #sky{background:#041127}
 #skyImage,#skyVisual #facade{position:absolute;left:var(--photo-x,0);top:var(--photo-y,0);width:var(--photo-w,100%);height:var(--photo-h,100%);pointer-events:none}
 #skyImage img,#visitImage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* On broad windows give the skyline the spare width, keeping both the
+   building and the distant right-hand landmark at their original aspect. */
+#skyVisual.wide #skyImage{width:max(100vw,var(--photo-w))}
+#skyVisual.wide #skyImage img{
+ box-sizing:border-box;padding-right:100%;
+ border-image-slice:0 18% 0 51% fill;
+ border-image-width:0 calc(var(--photo-w)*.18) 0 calc(var(--photo-w)*.51)
+}
 #skyShade{
  background:linear-gradient(180deg,#000e2d80,transparent 22%,#020c2108 53%,#030e2708 66%,#020c2096 84%,#040f20f0),
   linear-gradient(90deg,transparent 31%,#041a4944 58%,#05143624)
@@ -62,7 +70,7 @@ header nav button:is(:hover,[aria-current]):after{transform:scaleX(1)}
 .go span{width:48px;height:48px}
 .go:hover span{background:white;color:var(--navy);transform:translateX(5px)}
 .go svg,.circle svg{width:21px;height:21px}
-#floorTarget{position:absolute;left:35%;top:23%;transform:translateY(-50%);transition:top .28s ease-out,left .28s ease-out;z-index:2}
+#floorTarget{position:absolute;width:max-content;left:35%;top:23%;transform:translateY(-50%);transition:top .28s ease-out,left .28s ease-out;z-index:2}
 #beacon{position:absolute;right:100%;top:50%;height:1px;background:#fff9dfc9;transform-origin:right;pointer-events:none;transition:width .28s ease-out,transform .28s ease-out}
 #beacon:before,#beacon:after{content:"";position:absolute;left:0;top:50%;transform:translate(-50%,-50%);border-radius:50%}
 #beacon:before{width:8px;height:8px;background:#fff;box-shadow:0 0 13px 4px #ffc561}
@@ -234,13 +242,17 @@ header nav button:is(:hover,[aria-current]):after{transform:scaleX(1)}
  #utility{gap:12px}
  #openMenu{width:33px}
  #openMenu svg{width:23px}
+ .visualNote{font-size:10px;letter-spacing:0;gap:4px}
+ .visualNote svg{width:12px;height:12px}
+}
+@media(orientation:portrait){
  #sky{background:linear-gradient(#051b49,#073184 28%,#041127 65%)}
  #skyImage{mask-image:linear-gradient(transparent,#000 9.7%)}
  #skyShade{background:linear-gradient(#0313344a,transparent 35%,transparent 56%,#0513273d 65%,#051327c9 79%,#041127fa)}
  #hero{position:static;transform:none;width:auto}
  #hero .eyebrow{display:none}
- #hero h1{position:absolute;left:var(--edge);top:13.5%;font-size:min(13.65vw,7.12dvh);line-height:1;letter-spacing:.012em}
- #enterFloor{position:absolute;right:var(--edge);top:calc(13.5% + min(13.65vw,7.12dvh));height:min(13.65vw,7.12dvh);gap:12px;margin:0;font-size:clamp(12px,3vw,16px)}
+ #hero h1{position:absolute;left:var(--edge);top:calc(var(--bar) + 2.2dvh);font-size:min(13.65vw,7.12dvh);line-height:1;letter-spacing:.012em}
+ #enterFloor{position:absolute;right:var(--edge);top:calc(var(--bar) + 2.2dvh + min(13.65vw,7.12dvh));height:min(13.65vw,7.12dvh);gap:12px;margin:0;font-size:clamp(12px,3vw,16px)}
  #enterFloor span{width:min(9.75vw,5.6vh);height:min(9.75vw,5.6vh)}
  .towerMeta{position:absolute;bottom:calc(var(--controls-height) + 19px);left:var(--edge);right:var(--edge);justify-content:space-between;margin:0;gap:8px}
  .towerMeta h2{font-size:clamp(16px,4.8vw,26px);letter-spacing:.045em}
@@ -257,13 +269,13 @@ header nav button:is(:hover,[aria-current]):after{transform:scaleX(1)}
  .skyNotes{font-size:10px;letter-spacing:.015em;margin-top:15px}
  #sky .skyNotes .swipeHint{display:flex}
  #sky .skyNotes .wheelHint,#sky .skyNotes #towerProgress{display:none}
- .visualNote{font-size:10px;letter-spacing:0;gap:4px}
- .visualNote svg{width:12px;height:12px}
  #floorCard{background:#0b2143ac}
  #floorCard>div button{min-height:34px;width:35px}
  #chooseLevel{padding:8px 10px}
  #chooseLevel b{font-size:22px}
  #chooseLevel span{font-size:10px;max-width:7.55em}
+}
+@media(max-aspect-ratio: 4/5), (max-width:650px) and (orientation:portrait){
  #floor{--head:calc(var(--bar) + 1.3dvh);--bottom-row:clamp(210px,26dvh,286px)}
  #floorBackdrop{background:radial-gradient(ellipse 105% 53% at 62% 44%,#234365,#0d233e 57%,#06152a)}
  .floorHead{width:auto;right:var(--edge);display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -303,14 +315,17 @@ header nav button:is(:hover,[aria-current]):after{transform:scaleX(1)}
  #visitSteps{bottom:15%;gap:17px}
 }
 
+#skyVisual.inset #skyImage{mask-image:linear-gradient(transparent,#000 7%)}
 #skyVisual.lifted #skyImage{mask-image:linear-gradient(#000 81%,transparent)}
+#skyVisual.inset.lifted #skyImage{mask-image:linear-gradient(transparent,#000 7%,#000 81%,transparent)}
 #skyVisual.lower #skyShade{background:linear-gradient(#01102b82,transparent 23%,#0218350a 48%,#020f2880 78%,#041127e6),linear-gradient(90deg,transparent 32%,#081a3f73 56%,#06142c47)}
 #skyVisual.lower+#hero{filter:drop-shadow(0 1px 8px #06183055)}
 #skyVisual.lower+#hero .go{text-shadow:0 1px 4px #000,0 1px 11px #010819}
 #skyVisual.transition :is(#skyImage,#facade){transition:inset .48s ease,width .48s ease,height .48s ease}
+#skyVisual.transition.wide #skyImage img{transition:border-image-width .48s ease}
 #skyVisual.transition #facade path{transition:d .42s ease}
 #skyVisual.transition+#hero{transition:filter .28s}
-@media (max-aspect-ratio:4/5),(max-width:650px) and (orientation:portrait){
+@media(orientation:portrait){
  #skyVisual.lifted #skyImage{mask-image:linear-gradient(transparent,#000 9.7%,#000 80%,transparent)}
  #skyVisual.lower #skyShade{background:linear-gradient(#0313344a,transparent 35%,transparent 53%,#06152e63 69%,#041127f0)}
  #skyVisual.lower+#hero{filter:none}

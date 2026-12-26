@@ -7,17 +7,17 @@ import {anchors} from './anchors.js'
 const $ = id => document.getElementById(id)
 const pad = i => String(i).padStart(2,'0')
 const reduce = matchMedia('(prefers-reduced-motion: reduce)')
-const touchLayout = matchMedia('(max-aspect-ratio: 4/5), (max-width: 650px) and (orientation: portrait)')
+const touchLayout = matchMedia('(orientation: portrait)')
 const visual = $('skyVisual')
 const root = $('explore')
 const sceneIDs = Object.keys(visits)
 const ease = 'cubic-bezier(.21,.77,.23,1)'
 const outline = {
-  station:'M4 34V3l7-2 10 4-2 13 2 16M11 1l2 17-2 16M4 18l9 .5 6-.5M7 5v26M16 6l-1 12 1 13',
-  mori:'M3 34 6 9l4-8 10 6 2 27M10 1 8 34M6 9l4-3 10 4M13 10l.5 21M16.5 11l1 20',
-  business:'M3 34V10l5-3h10l4 2v25M8 7v27M11 10v21M14 10v21M17 10v21M20 11v20',
-  residence:'M4 34V6l7-4 10 4v28M11 2v32'+[10,14,18,22,26,30].map(y=>'M4 '+y+'l7-3 10 3').join(''),
-  glass:'M1 34V23l6-7 15 6 2 5v7M7 16l1 18M1 26l7-4 16 5M1 30l7-3 16 3'
+  station:'M4 34V4l4-1 6 .3L18 2l3 3v29M8 3l.8 23M14 3.3l-.7 23M18 2v32M3 34v-8h11v8M3 28h11M4 8l4-1 6 .3 4-1 3 3',
+  mori:'M4 34V1Q13 9 16 9L21 7v27M4 1l17 6M8 6v22M12 8v21M16 9v19M3 28q2 5 19-1',
+  business:'M4 29V10l5-4L21 9v20l2 5M4 29l-2 5M9 6v27'+[10,14,18,22,26,30].map(y=>'M4 '+(y+1)+'L9 '+y+'l12 1').join(''),
+  residence:'M6 30V5l7-3 6 4v24l2 4M6 30l-2 4M13 2v32'+[6,9,12,15,18,21,24,27,30].map(y=>'M6 '+(y+1)+'L13 '+y+'l6 1').join(''),
+  glass:'M2 34l3-18 15 9 3 9M5 16l6 18M4 23l3-2 14 7M3 28l6-2 6 2v6M15 30h9'
 }
 function towerIcon(id) {
   return '<svg class="miniTower" viewBox="0 0 25 36" aria-hidden="true"><path d="'+outline[id]+'M1 34h23"/></svg>'
@@ -35,6 +35,7 @@ function changePhoto(container,id,direction=0,entering=false) {
   img.draggable=false
   img.fetchPriority='high'
   img.src=path
+  if(container.id==='skyImage')img.style.borderImageSource='url("'+path+'")'
   if(entering){
     container.replaceChildren(img)
     return
@@ -50,7 +51,7 @@ function changePhoto(container,id,direction=0,entering=false) {
     const frames=direction ? [
       {clipPath:direction>0?'inset(100% 0 0)':'inset(0 0 100%)',transform:'scale(1.08)'},
       {clipPath:'inset(0 0 0)',transform:'scale(1)'}
-    ] : [{opacity:0,transform:'scale(1.045)'},{opacity:1,transform:'scale(1)'}]
+    ] : [{opacity:0},{opacity:1}]
     img.animate(frames,{duration:direction?840:650,easing:ease}).onfinish=()=>previous.remove()
   }
   img.decode().then(replace,()=>{if(img.naturalWidth)replace()})
@@ -218,66 +219,91 @@ export function makeExplore({map,onLeave,onLocation,openGuide,restoreGuide}){
     const w=visual.clientWidth,h=visual.clientHeight
     if(!w || !h)return
     const tall=touchLayout.matches
-    const aspect=1672/941
-    const y=floor.height
-    const edges=tower.facade
-    const upper=edges.findLast(row=>row[0]<=y)||edges[0]
-    const lowerEdge=edges.find(row=>row[0]>y)||upper
-    const t=(y-upper[0])/(lowerEdge[0]-upper[0]||1)
-    const [a,b,c]=[1,2,3].map(i=>upper[i]+(lowerEdge[i]-upper[i])*t)
-    const [l1,r1,l2,r2]=tower.tilt
-    const x1=a*16.72,x2=b*16.72,x3=c*16.72
-    const y1=(y+l1+(l2-l1)*y/90)*9.41, y2=y*9.41, y3=(y+r1+(r2-r1)*y/90)*9.41
-    const d='M'+x1+','+y1+'L'+x2+','+y2+'L'+x3+','+y3
-    const thick=tower.id==='glass'?22:14
-    $('highlight').setAttribute('d',d+'v'+thick+'L'+x2+','+(y2+thick)+'L'+x1+','+(y1+thick)+'Z')
+    const {width:iw,height:ih}=$('facade').viewBox.baseVal
+    const aspect=iw/ih
+    const [west,roof,east,base]=tower.bounds
+    const glass=tower.id==='glass'
+    const thick=glass?20:14
+    // Follow the actual folds of the glass and the setbacks of each podium.
+    const points=floor.facade
+    const d='M'+points.join('L')
+    const bottom=points.map(([x,y])=>[x,y+thick]).reverse()
+    $('highlight').setAttribute('d',d+'L'+bottom.join('L')+'Z')
     $('rim').setAttribute('d',d)
-    const u=(x1+x3)/2
-    const faceY=u<x2?y1+(y2-y1)*(u-x1)/(x2-x1):y2+(y3-y2)*(u-x2)/(x3-x2)
-    const fraction=(faceY+thick/2)/941
+    function middle({facade:line}){
+      const x=(line[0][0]+line.at(-1)[0])/2
+      const i=line.findIndex(([u])=>u>=x)
+      const [a,b]=line[i-1],[c,d]=line[i]
+      return [x/iw,(b+(x-a)*(d-b)/(c-a)+thick/2)/ih]
+    }
+    const [focus,fraction]=middle(floor)
     const card=$('floorCard')
     const edge=tall?document.querySelector('.towerMeta').offsetTop:$('towerSelector').offsetTop
     const limit=edge-(tall?card.offsetHeight/2+13:20)
-    const heightFor=low=>tall?Math.max(w/aspect,(1-low)*h*.76+low*(limit-h*.24)/.945)
-                              :Math.max(h*(1-.135*low),w/aspect)
-    const topFor=size=>tall?h*.24:Math.min(0,-(size-h)*.24)
+    // Keep the roof in view when the lower storeys move above the controls.
+    const headerHeight=document.querySelector('header').offsetHeight
+    const titleBottom=$('city').offsetTop+$('city').offsetHeight
+    const topMargin=tall
+      ? Math.max(h*(glass?.275:.24),titleBottom+10-(limit-titleBottom)*roof/base)
+      : Math.max(0,headerHeight-limit*roof/ih+(h<=550?3:-17),glass?(limit-w/aspect)*.62:0)
+    const available=h-topMargin
+    const fullHeight=Math.min(available,(limit-topMargin)*ih/base)
+    const heightFor=low=>glass
+      ? Math.min(fullHeight,(tall?w/.56:w)/aspect)
+      : available+(fullHeight-available)*low
     const lower=clamp((fraction-.57)*4,0,1)
     const height=heightFor(lower),width=height*aspect
-    const top=Math.min(topFor(height),limit-height*fraction)
-    const center=tall?.385:w/h<1.26?.231:.218
-    const left=clamp(w*center-width*.218,w-width,0)
+    const top=Math.min(topMargin,limit-height*fraction)
+    const rightEdge=points.at(-1)[0]/iw
+    const desktopLeft=span=>clamp(w*(w/h<1.26?.231:.218)-span*.218,Math.min(0,w-span),0)
+    let left=desktopLeft(width)
+    if(tall){
+      // Leave a gap beside the photo for the floor card on narrow phones.
+      const fit=w-card.offsetWidth-23-width*rightEdge
+      const offset=glass?w*.45-width*.285:Math.max(10-width*west/iw,Math.min(fit,w*.385-width*.218))
+      left=clamp(offset,Math.min(0,w-width),0)
+    }
     visual.style.cssText='--photo-w:'+width+'px;--photo-h:'+height+'px;--photo-x:'+left+'px;--photo-y:'+top+'px'
+    // Keep the same skyline treatment throughout a zoom across the window width.
+    visual.classList.toggle('wide',heightFor(1)*aspect<w)
+    visual.classList.toggle('inset',!tall && top>0)
     visual.classList.toggle('lifted',top+height<h-1)
     visual.classList.toggle('lower',lower>.5)
-    const fx=left+width*(a+c)/200
+    const fx=left+width*focus
     const fy=top+height*fraction
     focusPoint=[fx,fy]
     const hit=$('touchTower')
-    hit.style.left=(left+width*edges[0][1]/100)+'px'
-    // Derive mouse targets from the full facade, independent of the small
-    // camera move when viewing the base of the tower. Keep crowded levels
-    // individually selectable and leave tall gaps between public areas.
-    const hitHeight=heightFor(0),hitTop=topFor(hitHeight)
-    const start=Math.max(0,hitTop+hitHeight*edges[0][0]/100)
-    const end=Math.min(edge,hitTop+hitHeight*edges.at(-1)[0]/100)
+    // Hold the desktop hit area steady as the camera moves. A user moving
+    // towards the badge can otherwise leave the shrinking building mid-drag.
+    const hitHeight=heightFor(0),hitTop=topMargin
+    const hitWidth=tall?width:heightFor(clamp((middle(tower.floors[0])[1]-.57)*4,0,1))*aspect
+    const hitLeft=tall?left:desktopLeft(hitWidth)
+    hit.style.left=hitLeft+hitWidth*west/iw+'px'
+    const start=Math.max(headerHeight,hitTop+hitHeight*roof/ih)
+    const end=Math.min(edge,hitTop+hitHeight*base/ih)
     hit.style.top=start+'px'
-    hit.style.width=width*(edges.at(-1)[3]-edges[0][1])/100+'px'
+    hit.style.width=hitWidth*(east-west)/iw+'px'
     hit.style.height=Math.max(0,end-start)+'px'
     const n=tower.floors.length
     const gap=clamp((end-start)/n*.69,0,34)
     hoverLevels=[]
     for(const [i,f] of tower.floors.entries()){
-      const low=clamp((f.height/100-.57)*4,0,1)
+      const [,ratio]=middle(f)
+      const low=clamp((ratio-.57)*4,0,1)
       const size=heightFor(low)
-      const py=topFor(size)+size*(f.height+1)/100
+      const py=topMargin+size*ratio
       hoverLevels.push(clamp(py,i?hoverLevels[i-1]+gap:start+gap/2,end-gap*(n-i-.5)))
     }
     const target=$('floorTarget')
-    const right=left+width*c/100
-    const maxX=tall?w-14:$('hero').offsetLeft-13
+    const right=left+width*rightEdge
+    const hero=$('hero').getBoundingClientRect()
+    const belowTitle=hero.bottom+card.offsetHeight/2+9
+    const lastY=edge-card.offsetHeight/2-9
+    const deck=glass && fraction>.6 && belowTitle<=lastY
+    const maxX=tall||deck?w-14:hero.left-13
     const x=clamp(right+w*.037,14,maxX-card.offsetWidth)
-    const minY=(tall?$('hero').getBoundingClientRect().bottom:document.querySelector('header').offsetHeight)+card.offsetHeight/2+6
-    const py=clamp(fy,minY,edge-card.offsetHeight/2-9)
+    const minY=tall||deck?belowTitle:headerHeight+card.offsetHeight/2+6
+    const py=clamp(tall&&deck?fy+card.offsetHeight:fy,minY,lastY)
     const px=clamp(fx,10,x-20),by=fy
     target.style.left=x+'px'
     target.style.top=py+'px'
