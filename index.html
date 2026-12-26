@@ -111,12 +111,13 @@
     <div id="levelRail" role="group" aria-label="フロアを選択"></div>
     <div id="exhibit">
       <div id="diorama"><img id="cutaway" alt="" draggable="false"><canvas id="liveFloor" aria-hidden="true"></canvas><div id="landmarks"></div></div>
-      <div id="modelControls" class="camera" role="group" aria-label="立体図の操作">
+      <div id="modelControls" class="camera" role="group" aria-label="フロア図の操作">
         <span id="orbitHelp" hidden>ドラッグで回転</span>
-        <button id="homeAngle" class="circle" aria-label="正面に戻す" title="全体を表示"><i data-i="fit"></i></button>
+        <button id="floorPlan" class="circle" aria-label="平面図モード" aria-controls="diorama" aria-pressed="false" title="平面図を表示">2D</button>
+        <button id="homeAngle" class="circle" aria-label="全体を表示" title="全体を表示"><i data-i="fit"></i></button>
         <button id="spin" class="circle" aria-label="立体図を回転" title="45度回転" hidden><i data-i="rotate"></i></button>
-        <button id="shrinkModel" class="circle" aria-label="立体図を縮小" title="縮小" disabled><i data-i="minus"></i></button>
-        <button id="expandModel" class="circle" aria-label="立体図を拡大" title="拡大"><i data-i="plus"></i></button>
+        <button id="shrinkModel" class="circle" aria-label="フロア図を縮小" title="縮小" disabled><i data-i="minus"></i></button>
+        <button id="expandModel" class="circle" aria-label="フロア図を拡大" title="拡大"><i data-i="plus"></i></button>
       </div>
     </div>
     <div id="floorDetails">
@@ -126,7 +127,7 @@
         <a id="officialMap" target="_blank" rel="noopener"></a>
       </div>
     </div>
-    <button class="visualNote" data-open="help">立体図はイメージです<i data-i="help"></i></button>
+    <button class="visualNote" data-open="help">フロア図の見方<i data-i="help"></i></button>
   </section>
 
   <section id="visit" class="view" aria-label="スポットを巡る" hidden>
@@ -143,7 +144,7 @@
       <span id="visitCount"></span>
       <button class="circle" id="nextVisit" aria-label="次のスポット"><i data-i="down"></i></button>
     </div>
-    <button class="visualNote" data-open="help">風景はイメージです<i data-i="help"></i></button>
+    <button class="visualNote" data-open="help">現地写真を参考にしたAI生成画像<i data-i="help"></i></button>
   </section>
 </main>
 
@@ -216,12 +217,18 @@
 </dialog>
 <dialog id="help"><button class="x" aria-label="閉じる"><i data-i="close"></i></button>
 <h2>ガイドの使い方</h2>
+<section id="visitReference">
+<h3>このスポットの風景</h3>
+<p>現地の写真を参考に、朝・昼・晩の様子をAIで描いています。細部や光の当たり方は実際と異なります。各時間帯の表示は、営業時間や入場の可否を示すものではありません。</p>
+<a id="visitSource" target="_blank" rel="noopener noreferrer"></a>
+</section>
 <h3>エリアから各階へ</h3><p>エリアマップで建物や棟名を選ぶと、その棟の紹介が流れます。自動読み上げがオフのときは「聞く」を押してください。「質問に戻る」の右にある「タワーを見る」で、選んだ棟の外観に移ります。スマホではタワーや階数表示を上にスワイプすると下の階へ、下にスワイプすると上の階へ移ります。左右のスワイプで建物を切り替えられます。スクロールや上下の矢印でも階を選べます。階数を押すと立体図が開きます。図のラベルからスポットや別の階、公式図へ進めます。風景は上下のスワイプでも切り替えられます。</p>
+<h3>フロア図の見方</h3><p>「2D」で同じ階を真上から見られます。色のついた店舗区画の番号は、各棟の公式フロアマップに対応します。虎ノ門横丁の中では横丁の案内図の番号です。白や薄いベージュは主な通路、青はエレベーター、斜線は内部を省略した範囲です。細かい場所は拡大して確認できます。「3D」で立体図とスポットのラベルに戻ります。</p>
 <h3>視点と時間帯</h3><p>地図とフロアの立体図は、ドラッグで回転、ピンチやホイール、＋と−で拡大縮小できます。拡大中や平面図ではドラッグで移動します。回転ボタンは1回45度です。端末によってフロアは静止画になります。画面上部の「朝・昼・晩」でガイド全体の光を切り替えられます。</p>
 <h3>声や文字で聞く</h3><p>どの画面でも「音声ガイド」から「虎ノ門横丁は何階？」などと質問できます。回答の右上の矢印でパネルをたたむと、読み上げを聞きながら別の画面へ進めます。会話モードでは自動読み上げの設定にかかわらず回答を読み上げ、次の質問を待ちます。「おしまい」で終了します。おすすめコースでは「次へ」「前へ」と話して順番に案内を聞けます。</p>
 <p>質問と音声は端末内で処理します。意味検索や音声認識の結果が違うときはスポット一覧をご利用ください。音声合成が使えない場合は端末内の日本語音声を試します。</p>
 <h3>地図と情報について</h3>
-<p>このサイトは非公式です。外観やスポットの風景はAIで生成したイメージです。立体図は施設の特徴を表す独自のCGで、位置・形状・縮尺・店舗配置は実際とは異なります。案内する階は一般の方向けの主なフロアです。正確な経路や設備の位置は<a href="https://www.toranomonhills.com/floor_map/" target="_blank" rel="noopener">公式フロアマップ</a>をご覧ください。番号はこのガイド内の番号です。施設の利用条件や通行の可否は現地表示と公式情報を優先してください。</p>
+<p>このサイトは非公式です。外観やスポットの風景はAIで生成したイメージです。フロア図は公開図面と写真を参考にした独自の案内図です。建物ごとに表示範囲を調整し、高さや家具、店舗の内装は模式的に描いています。案内する階は一般の方向けの主なフロアです。正確な経路や設備の位置は<a href="https://www.toranomonhills.com/floor_map/" target="_blank" rel="noopener">公式フロアマップ</a>をご覧ください。エリアマップの棟番号はこのガイド独自のものです。施設の利用条件や通行の可否は現地表示と公式情報を優先してください。</p>
 <div class="sources"><a href="https://www.toranomonhills.com/about/">虎ノ門ヒルズについて</a><a href="https://www.toranomonhills.com/park_green/">緑・広場</a><a href="https://www.toranomonhills.com/access/">アクセス</a><a href="https://www.toranomonhills.com/information/">施設情報</a><a href="https://www.tokyonode.jp/access_info/">東京ノード</a></div>
 <h3>技術とクレジット</h3>
 <p><a href="https://github.com/afjk/gyoen-guide">afjk / 新宿御苑 立体ガイド</a> の日本語音声・検索・言い換え技術を利用しています。</p>

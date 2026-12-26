@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="986.12 174.12 137.76 287.76" width="551" height="1151">
+<title>フロア平面図　station-1f</title>
+<defs>
+<path id="building" d="M993,181 1113,211 1117,455 995,424Z"/>
+<clipPath id="site"><use href="#building"/></clipPath>
+<pattern id="h" width="2.97" height="2.97" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+<rect width="100%" height="100%" fill="#d0d6d8"/>
+<path d="M0 0V5.83" stroke="#b9c2c6" stroke-width="0.76"/></pattern></defs>
+<use href="#building" fill="#fffcf5" stroke="#fff8e8" stroke-linejoin="round" stroke-width="3.03"/>
+<g clip-path="url(#site)" stroke-linejoin="round" stroke="#fffaf1" stroke-width="0.64">
+<path d="M1001,191 1043,202 1043,255 1007,255Z" fill="#e0eaf1"/>
+<path d="M1001 191L1043 255M1043 191L1001 255" fill="none" stroke="#8da9b6" stroke-width="0.32"/>
+<path d="M1043,194 1113,211 1115,383 1105,383 1105,377 1098,377 1098,294 1043,294Z" fill="url(#h)"/>
+<path d="M994,332 1033,332 1033,341 1057,341 1057,351 1073,351 1073,399 1028,399 1028,405 1002,396 1002,426 995,424Z" fill="url(#h)"/>
+<path d="M1033,344 1058,344 1058,374 1033,374Z" fill="#3c768b"/>
+<path d="M1098,344 1115,344 1115,376 1098,376Z" fill="#3c768b"/>
+<path d="M1057,294 1098,294 1098,377 1085,377 1085,409 1073,409 1073,341 1057,341Z" fill="#edc59a"/>
+<path d="M1085,377 1105,377 1105,383 1115,383 1115,396 1085,396Z" fill="#9ecdcf"/>
+<path d="M1028,399 1073,399 1073,410 1085,410 1085,396 1115,396 1117,455 1028,432Z" fill="#ecc29a"/>
+<path d="M994,302 993,181 1113,211 1115,297" stroke="#637986" fill="none" stroke-width="0.82"/>
+<path d="M1115,316 1117,455 1028,432" stroke="#637986" fill="none" stroke-width="0.82"/>
+<path d="M1001,191 1043,202" stroke="#637986" fill="none" stroke-width="0.58"/>
+<path d="M994,303 1015,307 1033,332" stroke="#637986" fill="none" stroke-width="1.17"/>
+<g transform="translate(1012 283) rotate(-74.98)" stroke="#567282" stroke-width="0.44">
+<rect y="-7.5" width="42.45" height="15" fill="#fdfbf3"/>
+<path d="M2.02 -6.00v12.00M4.04 -6.00v12.00M6.06 -6.00v12.00M8.09 -6.00v12.00M10.11 -6.00v12.00M12.13 -6.00v12.00M14.15 -6.00v12.00M16.17 -6.00v12.00M18.19 -6.00v12.00M20.21 -6.00v12.00M22.24 -6.00v12.00M24.26 -6.00v12.00M26.28 -6.00v12.00M28.30 -6.00v12.00M30.32 -6.00v12.00M32.34 -6.00v12.00M34.36 -6.00v12.00M36.39 -6.00v12.00M38.41 -6.00v12.00M40.43 -6.00v12.00" stroke="#8699a1"/>
+<path d="M0 0H42.45" stroke="#254e66" stroke-width="1.11"/>
+</g>
+<g transform="translate(1036 249) rotate(90.00)" stroke="#567282" stroke-width="0.44">
+<rect y="-5" width="40.00" height="10" fill="#fdfbf3"/>
+<path d="M2.00 -4.00v8.00M4.00 -4.00v8.00M6.00 -4.00v8.00M8.00 -4.00v8.00M10.00 -4.00v8.00M12.00 -4.00v8.00M14.00 -4.00v8.00M16.00 -4.00v8.00M18.00 -4.00v8.00M20.00 -4.00v8.00M22.00 -4.00v8.00M24.00 -4.00v8.00M26.00 -4.00v8.00M28.00 -4.00v8.00M30.00 -4.00v8.00M32.00 -4.00v8.00M34.00 -4.00v8.00M36.00 -4.00v8.00M38.00 -4.00v8.00" stroke="#8699a1"/>
+<path d="M0 0H40.00" stroke="#254e66" stroke-width="1.11"/>
+</g>
+</g>
+<path d="M993,181 1113,211 M1113,211 1117,455 M995,424 1117,455 M993,181 995,424" fill="none" stroke-linecap="round" stroke="#496371" stroke-width="0.76"/>
+<g font-family="system-ui, sans-serif" text-anchor="middle" font-weight="700" stroke-linejoin="round">
+<rect x="1041.10" y="355.57" width="8.80" height="6.87" rx="0.97" fill="#3c768b"/>
+<rect x="1102.10" y="356.57" width="8.80" height="6.87" rx="0.97" fill="#3c768b"/>
+<circle cx="1080.00" cy="316.00" r="4.96" fill="#183349" stroke="white" stroke-width="0.52"/>
+<circle cx="1100.00" cy="386.50" r="4.96" fill="#183349" stroke="white" stroke-width="0.52"/>
+<circle cx="1042.00" cy="415.00" r="4.96" fill="#183349" stroke="white" stroke-width="0.52"/>
+<text x="1045.50" y="360.88" font-size="5.36" fill="white">A1</text>
+<text x="1106.50" y="361.88" font-size="5.36" fill="white">EV</text>
+<text x="1080.00" y="318.17" font-size="6.19" fill="white">1</text>
+<text x="1100.00" y="388.67" font-size="6.19" fill="white">2</text>
+<text x="1042.00" y="417.17" font-size="6.19" fill="white">3</text>
+</g></svg>

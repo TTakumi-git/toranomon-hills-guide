@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="51.74 -7.26 345.52 288.52" width="1382" height="1154">
+<title>フロア平面図　node-45</title>
+<defs>
+<path id="building" d="M102,1 347,1 347,106 389,195 389,273 60,273 60,195 102,106Z"/>
+<clipPath id="site"><use href="#building"/></clipPath>
+<pattern id="h" width="3.57" height="3.57" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+<rect width="100%" height="100%" fill="#d0d6d8"/>
+<path d="M0 0V7.00" stroke="#b9c2c6" stroke-width="0.91"/></pattern></defs>
+<use href="#building" fill="#fffcf5" stroke="#fff8e8" stroke-linejoin="round" stroke-width="3.64"/>
+<g clip-path="url(#site)" stroke-linejoin="round" stroke="#fffaf1" stroke-width="0.77">
+<path d="M177,2 293,2 293,35 267,35 267,47 293,47 293,83 347,83 347,106 305,126 279,126 279,150 256,150 256,204 231,204 231,126 176,126 176,83 177,83Z" fill="#f7eee1"/>
+<path d="M102,1 177,1 177,46 155,46 155,83 102,83Z" fill="#ecc29a"/>
+<path d="M155,46 177,46 177,83 155,83Z" fill="#3c768b"/>
+<path d="M293,1 318,1 318,47 293,47Z" fill="url(#h)"/>
+<path d="M293,47 318,47 318,83 293,83Z" fill="#3c768b"/>
+<path d="M267,35 293,35 293,47 267,47Z" fill="url(#h)"/>
+<path d="M320,2 346,2 346,82 320,82Z" fill="#d2e4ea"/>
+<path d="M144,126 153,126 153,182 175,182 175,126 198,126 198,194 231,194 231,214 103,214Z" fill="url(#h)"/>
+<path d="M154,126 174,126 174,181 154,181Z" fill="#d2e4ea"/>
+<path d="M176,126 198,126 198,182 176,182Z" fill="#3c768b"/>
+<path d="M208,126 231,126 231,182 208,182Z" fill="#3c768b"/>
+<path d="M256,150 279,150 279,126 305,126 346,214 256,214Z" fill="url(#h)"/>
+<path d="M102,106 144,126 103,214 60,195Z" fill="#e6bbab"/>
+<path d="M103,214 346,214 346,273 103,273Z" fill="#e6bbab"/>
+<path d="M305,126 347,106 389,195 346,214Z" fill="#e6bbab"/>
+<path d="M90,209 102,214 102,260 90,260Z" fill="url(#h)"/>
+<path d="M347,214 359,209 359,260 347,260Z" fill="url(#h)"/>
+<path d="M60,195 102,106 102,1 347,1 347,106 389,195" stroke="#637986" fill="none" stroke-width="0.98"/>
+<path d="M60,195 60,273 389,273 389,195" stroke="#637986" fill="none" stroke-width="0.98"/>
+<path d="M267,49 289,49" stroke="#9b7250" fill="none" stroke-width="1.68"/>
+<path d="M256,150 256,214" stroke="#637986" fill="none" stroke-width="1.40"/>
+<path d="M198,126 198,194 231,194" stroke="#637986" fill="none" stroke-width="1.40"/>
+<g transform="translate(265 15) rotate(0.00)" stroke="#567282" stroke-width="0.53">
+<rect y="-7" width="24.00" height="14" fill="#fdfbf3"/>
+<path d="M2.40 -5.60v11.20M4.80 -5.60v11.20M7.20 -5.60v11.20M9.60 -5.60v11.20M12.00 -5.60v11.20M14.40 -5.60v11.20M16.80 -5.60v11.20M19.20 -5.60v11.20M21.60 -5.60v11.20" stroke="#8699a1"/>
+<path d="M0 0H24.00" stroke="#254e66" stroke-width="1.33"/>
+</g>
+</g>
+<path d="M102,1 347,1 M347,1 347,106 M347,106 389,195 M389,195 389,273 M60,273 389,273 M60,195 60,273 M60,195 102,106 M102,1 102,106" fill="none" stroke-linecap="round" stroke="#496371" stroke-width="0.91"/>
+<g font-family="system-ui, sans-serif" text-anchor="middle" font-weight="700" stroke-linejoin="round">
+<rect x="162.72" y="60.38" width="6.57" height="8.24" rx="1.16" fill="#3c768b"/>
+<rect x="302.22" y="60.88" width="6.57" height="8.24" rx="1.16" fill="#3c768b"/>
+<rect x="181.72" y="149.88" width="10.56" height="8.24" rx="1.16" fill="#3c768b"/>
+<rect x="214.22" y="149.88" width="10.56" height="8.24" rx="1.16" fill="#3c768b"/>
+<text x="225.00" y="61.50" font-size="7.14" fill="#183349" stroke="#fffdf6" paint-order="stroke" stroke-width="1.79">アライバルホール</text>
+<text x="138.00" y="28.50" font-size="7.14" fill="#183349" stroke="#fffdf6" paint-order="stroke" stroke-width="1.79">ダイニング</text>
+<text x="166.00" y="66.75" font-size="6.44" fill="white">W</text>
+<text x="305.50" y="67.25" font-size="6.44" fill="white">E</text>
+<text x="333.00" y="44.11" font-size="6.02" fill="#183349" stroke="#fffdf6" paint-order="stroke" stroke-width="1.50">WC</text>
+<text x="164.00" y="155.61" font-size="6.02" fill="#183349" stroke="#fffdf6" paint-order="stroke" stroke-width="1.50">WC</text>
+<text x="187.00" y="156.25" font-size="6.44" fill="white">EV</text>
+<text x="219.50" y="156.25" font-size="6.44" fill="white">EV</text>
+<text x="102.00" y="162.50" font-size="7.14" fill="#183349" stroke="#fffdf6" paint-order="stroke" stroke-width="1.79">C</text>
+<text x="224.50" y="246.00" font-size="7.14" fill="#183349" stroke="#fffdf6" paint-order="stroke" stroke-width="1.79">ギャラリー B</text>
+<text x="347.00" y="162.50" font-size="7.14" fill="#183349" stroke="#fffdf6" paint-order="stroke" stroke-width="1.79">A</text>
+</g></svg>

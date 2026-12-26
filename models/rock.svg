@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="808.91 165.91 380.18 299.18" width="1521" height="1197">
+<title>フロア平面図　station-2f</title>
+<defs>
+<path id="building" d="M995,257 995,175 1104,211 1105,257 1151,257 1157,248 1179,262 1180,349 1161,355 1107,333 1112,456 999,424 999,333 912,338 818,333 818,257 906,253Z"/>
+<clipPath id="site"><use href="#building"/></clipPath>
+<pattern id="h" width="3.93" height="3.93" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+<rect width="100%" height="100%" fill="#d0d6d8"/>
+<path d="M0 0V7.70" stroke="#b9c2c6" stroke-width="1.00"/></pattern></defs>
+<use href="#building" fill="#fffcf5" stroke="#fff8e8" stroke-linejoin="round" stroke-width="4.01"/>
+<g clip-path="url(#site)" stroke-linejoin="round" stroke="#fffaf1" stroke-width="0.85">
+<path d="M1049,193 1104,211 1105,242 1049,242Z" fill="url(#h)"/>
+<path d="M1021,333 1068,333 1068,399 1021,399Z" fill="url(#h)"/>
+<path d="M1022,334 1048,334 1048,370 1022,370Z" fill="#3c768b"/>
+<path d="M1059,242 1105,242 1105,257 1059,257Z" fill="#ecc29a"/>
+<path d="M1068,333 1107,333 1112,456 1022,427 1022,399 1068,399Z" fill="#8bc4b3"/>
+<path d="M995,257 1151,257 1157,248 1179,262 1180,349 1161,355 1107,333 999,333Z" fill="#eae4d7"/>
+<path d="M1104,262 1148,260 1131,282 1112,284Z" fill="#adcb98"/>
+<path d="M1107,327 1136,316 1179,344 1161,349Z" fill="#adcb98"/>
+<path d="M818,257 906,253 995,257 999,333 912,338 818,333Z" fill="#eae4d7"/>
+<path d="M833,261 852,260 842,280 834,280Z" fill="#adcb98"/>
+<path d="M876,259 908,257 982,260 968,281 961,281 949,268 936,272 921,280 910,280Z" fill="#adcb98"/>
+<path d="M844,330 871,319 891,322 901,312 912,314 926,333Z" fill="#adcb98"/>
+<path d="M947,331 968,318 981,330Z" fill="#adcb98"/>
+<path d="M995,257 995,175 1104,211 1105,241" stroke="#637986" fill="none" stroke-width="1.08"/>
+<path d="M1022,427 1112,456 1107,333" stroke="#637986" fill="none" stroke-width="1.08"/>
+<path d="M1105,257 1151,257 1157,248" stroke="#637986" fill="none" stroke-width="0.77"/>
+<path d="M1107,333 1161,355 1180,349" stroke="#637986" fill="none" stroke-width="0.77"/>
+<path d="M995,295 1178,295" stroke="#c79b4d" fill="none" stroke-width="1.08"/>
+<path d="M1049,193 1049,241" stroke="#637986" fill="none" stroke-width="1.54"/>
+<path d="M818,257 906,253 995,257" stroke="#637986" fill="none" stroke-width="0.77"/>
+<path d="M818,333 912,338 999,333" stroke="#637986" fill="none" stroke-width="0.77"/>
+<path d="M818,295 995,295" stroke="#c79b4d" fill="none" stroke-width="1.08"/>
+<g transform="translate(1018 232) rotate(-108.43)" stroke="#567282" stroke-width="0.58">
+<rect y="-7" width="37.95" height="14" fill="#fdfbf3"/>
+<path d="M2.71 -5.60v11.20M5.42 -5.60v11.20M8.13 -5.60v11.20M10.84 -5.60v11.20M13.55 -5.60v11.20M16.26 -5.60v11.20M18.97 -5.60v11.20M21.68 -5.60v11.20M24.39 -5.60v11.20M27.11 -5.60v11.20M29.82 -5.60v11.20M32.53 -5.60v11.20M35.24 -5.60v11.20" stroke="#8699a1"/>
+<path d="M0 0H37.95" stroke="#254e66" stroke-width="1.46"/>
+</g>
+<g transform="translate(1032 200) rotate(90.00)" stroke="#567282" stroke-width="0.58">
+<rect y="-6.5" width="45.00" height="13" fill="#fdfbf3"/>
+<path d="M2.65 -5.20v10.40M5.29 -5.20v10.40M7.94 -5.20v10.40M10.59 -5.20v10.40M13.24 -5.20v10.40M15.88 -5.20v10.40M18.53 -5.20v10.40M21.18 -5.20v10.40M23.82 -5.20v10.40M26.47 -5.20v10.40M29.12 -5.20v10.40M31.76 -5.20v10.40M34.41 -5.20v10.40M37.06 -5.20v10.40M39.71 -5.20v10.40M42.35 -5.20v10.40" stroke="#8699a1"/>
+<path d="M0 0H45.00" stroke="#254e66" stroke-width="1.46"/>
+</g>
+<g transform="translate(1010 335) rotate(90.00)" stroke="#567282" stroke-width="0.58">
+<rect y="-10" width="89.00" height="20" fill="#fdfbf3"/>
+<path d="M2.62 -8.00v16.00M5.24 -8.00v16.00M7.85 -8.00v16.00M10.47 -8.00v16.00M13.09 -8.00v16.00M15.71 -8.00v16.00M18.32 -8.00v16.00M20.94 -8.00v16.00M23.56 -8.00v16.00M26.18 -8.00v16.00M28.79 -8.00v16.00M31.41 -8.00v16.00M34.03 -8.00v16.00M36.65 -8.00v16.00M39.26 -8.00v16.00M41.88 -8.00v16.00M44.50 -8.00v16.00M47.12 -8.00v16.00M49.74 -8.00v16.00M52.35 -8.00v16.00M54.97 -8.00v16.00M57.59 -8.00v16.00M60.21 -8.00v16.00M62.82 -8.00v16.00M65.44 -8.00v16.00M68.06 -8.00v16.00M70.68 -8.00v16.00M73.29 -8.00v16.00M75.91 -8.00v16.00M78.53 -8.00v16.00M81.15 -8.00v16.00M83.76 -8.00v16.00M86.38 -8.00v16.00" stroke="#8699a1"/>
+</g>
+</g>
+<path d="M995,175 995,257 M995,175 1104,211 M1104,211 1105,257 M1105,257 1151,257 M1151,257 1157,248 M1157,248 1179,262 M1179,262 1180,349 M1161,355 1180,349 M1107,333 1161,355 M1107,333 1112,456 M999,424 1112,456 M999,333 999,424 M912,338 999,333 M818,333 912,338 M818,257 818,333 M818,257 906,253 M906,253 995,257" fill="none" stroke-linecap="round" stroke="#496371" stroke-width="1.00"/>
+<g font-family="system-ui, sans-serif" text-anchor="middle" font-weight="700" stroke-linejoin="round">
+<rect x="1029.19" y="347.46" width="11.62" height="9.07" rx="1.28" fill="#3c768b"/>
+<circle cx="1082.00" cy="249.50" r="6.55" fill="#183349" stroke="white" stroke-width="0.69"/>
+<circle cx="1088.00" cy="394.00" r="6.55" fill="#183349" stroke="white" stroke-width="0.69"/>
+<text x="1035.00" y="354.48" font-size="7.09" fill="white">A1</text>
+<text x="1082.00" y="252.36" font-size="8.18" fill="white">1</text>
+<text x="1088.00" y="396.86" font-size="8.18" fill="white">2</text>
+<text x="1047.00" y="296.94" font-size="8.40" fill="#183349" stroke="#fffdf6" paint-order="stroke" stroke-width="2.10">T-デッキ</text>
+<text x="1151.00" y="297.94" font-size="8.40" fill="#183349" stroke="#fffdf6" paint-order="stroke" stroke-width="2.10">森タワーへ</text>
+</g></svg>

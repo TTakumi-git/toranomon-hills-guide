@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="801.72 158.72 131.56 304.56" width="526" height="1218">
+<title>フロア平面図　station-3f</title>
+<defs>
+<path id="building" d="M809,166 918,211 919,257 913,257 914,333 921,333 926,456 817,413Z"/>
+<clipPath id="site"><use href="#building"/></clipPath>
+<pattern id="h" width="3.15" height="3.15" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+<rect width="100%" height="100%" fill="#d0d6d8"/>
+<path d="M0 0V6.17" stroke="#b9c2c6" stroke-width="0.80"/></pattern></defs>
+<use href="#building" fill="#fffcf5" stroke="#fff8e8" stroke-linejoin="round" stroke-width="3.21"/>
+<g clip-path="url(#site)" stroke-linejoin="round" stroke="#fffaf1" stroke-width="0.68">
+<path d="M818,198 840,198 854,246 842,257 820,257Z" fill="#e0eaf1"/>
+<path d="M818 198L854 257M854 198L818 257" fill="none" stroke="#8da9b6" stroke-width="0.34"/>
+<path d="M863,189 918,211 918,244 863,244Z" fill="url(#h)"/>
+<path d="M863,189 893,202 893,213 863,213Z" fill="#d2e4ea"/>
+<path d="M815,333 835,333 835,399 868,399 868,418 842,418 839,422 817,413Z" fill="url(#h)"/>
+<path d="M835,333 841,333 867,346 882,346 882,399 835,399Z" fill="#3c768b"/>
+<path d="M812,257 853,257 853,244 918,244 919,257 913,257 914,333 921,333 926,456 839,422 842,418 868,418 868,399 882,399 882,346 867,346 841,333 815,333Z" fill="#8bc4b3"/>
+<path d="M809,166 918,211 919,257 913,257 914,333 921,333 926,456 817,413 809,166" stroke="#637986" fill="none" stroke-width="0.86"/>
+<path d="M818,198 840,198 854,246" stroke="#637986" fill="none" stroke-width="0.62"/>
+<path d="M863,189 863,244" stroke="#637986" fill="none" stroke-width="1.23"/>
+<g transform="translate(830 198) rotate(72.07)" stroke="#567282" stroke-width="0.46">
+<rect y="-7.5" width="35.74" height="15" fill="#fdfbf3"/>
+<path d="M2.10 -6.00v12.00M4.20 -6.00v12.00M6.31 -6.00v12.00M8.41 -6.00v12.00M10.51 -6.00v12.00M12.61 -6.00v12.00M14.71 -6.00v12.00M16.82 -6.00v12.00M18.92 -6.00v12.00M21.02 -6.00v12.00M23.12 -6.00v12.00M25.22 -6.00v12.00M27.33 -6.00v12.00M29.43 -6.00v12.00M31.53 -6.00v12.00M33.63 -6.00v12.00" stroke="#8699a1"/>
+<path d="M0 0H35.74" stroke="#254e66" stroke-width="1.17"/>
+</g>
+<g transform="translate(848 245) rotate(-90.00)" stroke="#567282" stroke-width="0.46">
+<rect y="-5" width="40.00" height="10" fill="#fdfbf3"/>
+<path d="M2.11 -4.00v8.00M4.21 -4.00v8.00M6.32 -4.00v8.00M8.42 -4.00v8.00M10.53 -4.00v8.00M12.63 -4.00v8.00M14.74 -4.00v8.00M16.84 -4.00v8.00M18.95 -4.00v8.00M21.05 -4.00v8.00M23.16 -4.00v8.00M25.26 -4.00v8.00M27.37 -4.00v8.00M29.47 -4.00v8.00M31.58 -4.00v8.00M33.68 -4.00v8.00M35.79 -4.00v8.00M37.89 -4.00v8.00" stroke="#8699a1"/>
+<path d="M0 0H40.00" stroke="#254e66" stroke-width="1.17"/>
+</g>
+</g>
+<path d="M809,166 918,211 M918,211 919,257 M913,257 919,257 M913,257 914,333 M914,333 921,333 M921,333 926,456 M817,413 926,456 M809,166 817,413" fill="none" stroke-linecap="round" stroke="#496371" stroke-width="0.80"/>
+<g font-family="system-ui, sans-serif" text-anchor="middle" font-weight="700" stroke-linejoin="round">
+<rect x="853.85" y="362.37" width="9.31" height="7.27" rx="1.02" fill="#3c768b"/>
+<circle cx="866.00" cy="293.00" r="5.24" fill="#183349" stroke="white" stroke-width="0.56"/>
+<text x="872.38" y="205.86" font-size="5.31" fill="#183349" stroke="#fffdf6" paint-order="stroke" stroke-width="1.33">WC</text>
+<text x="858.50" y="367.99" font-size="5.68" fill="white">A1</text>
+<text x="866.00" y="295.29" font-size="6.56" fill="white">3</text>
+</g></svg>

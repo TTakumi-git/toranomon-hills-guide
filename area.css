@@ -101,9 +101,14 @@ body:not([data-time=night]) #skyVisual #rim{stroke:#fffad8}
 body:not([data-time=night]) #hero{text-shadow:0 2px 15px #08132c52}
 body:not([data-time=night]) #hero :is(.towerMeta,.go,.eyebrow){text-shadow:0 1px 4px #03102996}
 body:is([data-view=sky],[data-view=visit]) header nav{border-color:#ffffff42}
-body:not([data-time=night]) #visit:before{background:linear-gradient(#09192db8,transparent 28%,#04122418 42%,#030d1ed1),linear-gradient(38deg,#021535cc,transparent 60%)}
-body[data-time=morning] #visitImage:is([data-file="images/market.jpg"],[data-file="images/alley.jpg"]){filter:brightness(1.07) saturate(1.13)}
-body[data-time=day] #visitImage:is([data-file="images/market.jpg"],[data-file="images/alley.jpg"]){filter:brightness(1.2) saturate(.8)}
+body:not([data-time=night]) #visit:before{
+ background:linear-gradient(#09192dc9,transparent 28%,transparent 49%,#030d1eaf),
+ radial-gradient(ellipse 61% 71% at 2% 90%,#021331e3,#02133180 58%,transparent 93%)
+}
+@media(orientation:portrait){
+ body:not([data-time=night]) #visit:before{background:linear-gradient(#04152be3,#04152b80 14%,transparent 28%,transparent 54%,#030d1eaa 75%,#030918e0)}
+}
+body:not([data-view=visit]) #visitReference{display:none}
 
 /* Leave the whole city under the header. Project pins into the smaller
    unobstructed rectangle defined by #map, shared with the canvas camera. */

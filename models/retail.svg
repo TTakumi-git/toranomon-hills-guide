@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="230.61 130.61 392.78 308.78" width="1571" height="1235">
+<title>フロア平面図　station-3f</title>
+<defs>
+<path id="building" d="M240,161 290,161 290,140 563,140 563,161 614,161 614,220 554,251 539,251 539,340 545,340 556,366 556,430 297,430 297,341 240,251Z"/>
+<clipPath id="site"><use href="#building"/></clipPath>
+<pattern id="h" width="4.06" height="4.06" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+<rect width="100%" height="100%" fill="#d0d6d8"/>
+<path d="M0 0V7.96" stroke="#b9c2c6" stroke-width="1.03"/></pattern></defs>
+<use href="#building" fill="#fffcf5" stroke="#fff8e8" stroke-linejoin="round" stroke-width="4.14"/>
+<g clip-path="url(#site)" stroke-linejoin="round" stroke="#fffaf1" stroke-width="0.88">
+<path d="M240,161 614,161 614,220 554,251 539,251 539,340 545,340 556,366 556,430 297,430 297,341 240,251Z" fill="#faebd5"/>
+<path d="M290,140 563,140 563,161 290,161Z" fill="url(#h)"/>
+<path d="M240,184 274,184 274,212 240,212Z" fill="url(#h)"/>
+<path d="M274,196 300,196 300,204 274,204Z" fill="url(#h)"/>
+<path d="M240,161 307,161 307,196 274,196 274,184 240,184Z" fill="#d2e4ea"/>
+<path d="M328,214 400,214 400,251 328,251Z" fill="url(#h)"/>
+<path d="M412,214 513,214 513,229 552,229 606,209 606,180 614,180 614,220 554,251 412,251Z" fill="url(#h)"/>
+<path d="M328,326 400,326 400,394 378,394 378,360 363,360 363,394 328,394Z" fill="url(#h)"/>
+<path d="M456,326 506,326 506,394 412,394 412,372 443,372 443,362 456,362Z" fill="url(#h)"/>
+<path d="M432,251 539,251 539,340 506,340 506,326 414,326Z" fill="#e0eaf1"/>
+<path d="M414 251L539 340M539 251L414 340" fill="none" stroke="#8da9b6" stroke-width="0.44"/>
+<path d="M330,288 389,288 389,326 330,326Z" fill="#e0eaf1"/>
+<path d="M330 288L389 326M389 288L330 326" fill="none" stroke="#8da9b6" stroke-width="0.44"/>
+<path d="M240,212 274,212 274,204 307,204 307,348 315,348 315,361 328,361 328,394 360,394 360,408 457,408 457,430 297,430 297,341 240,251Z" fill="#9ecdcf"/>
+<path d="M320,223 328,223 328,251 400,251 399,261 392,270 382,273 320,273Z" fill="#9ecdcf"/>
+<path d="M412,251 432,251 415,326 412,326Z" fill="#9ecdcf"/>
+<path d="M318,182 335,182 335,161 529,161 529,202 400,202 400,214 328,214 328,202 318,202Z" fill="#9ecdcf"/>
+<path d="M513,214 552,214 552,229 513,229Z" fill="#9ecdcf"/>
+<path d="M584,161 614,161 614,180 605,180 605,187 584,187Z" fill="#9ecdcf"/>
+<path d="M457,394 506,394 506,340 545,340 556,366 556,430 457,430Z" fill="#e6bbab"/>
+<path d="M412,326 456,326 456,362 443,362 443,372 412,372Z" fill="#3c768b"/>
+<path d="M363,360 378,360 378,394 363,394Z" fill="#c6e3db"/>
+<path d="M240,161 240,251 297,341 297,430 556,430 556,366 545,340" stroke="#637986" fill="none" stroke-width="1.11"/>
+<path d="M240,161 290,161 290,140 563,140 563,161 614,161 614,220 554,251" stroke="#637986" fill="none" stroke-width="1.11"/>
+<path d="M432,251 414,326 506,326 506,340 539,340" stroke="#637986" fill="none" stroke-width="0.80"/>
+<path d="M330,307 330,325 389,325 389,307" stroke="#637986" fill="none" stroke-width="0.80"/>
+<g transform="translate(326 297) rotate(0.00)" stroke="#567282" stroke-width="0.60">
+<rect y="-8.5" width="66.00" height="17" fill="#fdfbf3"/>
+<path d="M2.75 -6.80v13.60M5.50 -6.80v13.60M8.25 -6.80v13.60M11.00 -6.80v13.60M13.75 -6.80v13.60M16.50 -6.80v13.60M19.25 -6.80v13.60M22.00 -6.80v13.60M24.75 -6.80v13.60M27.50 -6.80v13.60M30.25 -6.80v13.60M33.00 -6.80v13.60M35.75 -6.80v13.60M38.50 -6.80v13.60M41.25 -6.80v13.60M44.00 -6.80v13.60M46.75 -6.80v13.60M49.50 -6.80v13.60M52.25 -6.80v13.60M55.00 -6.80v13.60M57.75 -6.80v13.60M60.50 -6.80v13.60M63.25 -6.80v13.60" stroke="#8699a1"/>
+<path d="M0 0H66.00" stroke="#254e66" stroke-width="1.51"/>
+</g>
+<g transform="translate(575 213) rotate(-24.15)" stroke="#567282" stroke-width="0.60">
+<rect y="-6.5" width="31.78" height="13" fill="#fdfbf3"/>
+<path d="M2.65 -5.20v10.40M5.30 -5.20v10.40M7.95 -5.20v10.40M10.59 -5.20v10.40M13.24 -5.20v10.40M15.89 -5.20v10.40M18.54 -5.20v10.40M21.19 -5.20v10.40M23.84 -5.20v10.40M26.48 -5.20v10.40M29.13 -5.20v10.40" stroke="#8699a1"/>
+<path d="M0 0H31.78" stroke="#254e66" stroke-width="1.51"/>
+</g>
+</g>
+<path d="M240,161 290,161 M290,140 290,161 M290,140 563,140 M563,140 563,161 M563,161 614,161 M614,161 614,220 M554,251 614,220 M539,251 554,251 M539,251 539,340 M539,340 545,340 M545,340 556,366 M556,366 556,430 M297,430 556,430 M297,341 297,430 M240,251 297,341 M240,161 240,251" fill="none" stroke-linecap="round" stroke="#496371" stroke-width="1.03"/>
+<g font-family="system-ui, sans-serif" text-anchor="middle" font-weight="700" stroke-linejoin="round">
+<circle cx="278.00" cy="263.00" r="6.76" fill="#183349" stroke="white" stroke-width="0.72"/>
+<circle cx="357.00" cy="262.00" r="6.76" fill="#183349" stroke="white" stroke-width="0.72"/>
+<circle cx="419.00" cy="266.00" r="6.30" fill="#183349" stroke="white" stroke-width="0.72"/>
+<circle cx="426.00" cy="183.00" r="6.76" fill="#183349" stroke="white" stroke-width="0.72"/>
+<circle cx="532.50" cy="221.50" r="6.75" fill="#183349" stroke="white" stroke-width="0.72"/>
+<circle cx="599.00" cy="174.00" r="6.76" fill="#183349" stroke="white" stroke-width="0.72"/>
+<circle cx="532.00" cy="392.00" r="6.76" fill="#183349" stroke="white" stroke-width="0.72"/>
+<rect x="430.27" y="344.31" width="7.47" height="9.37" rx="1.32" fill="#3c768b"/>
+<circle cx="321.00" cy="410.00" r="6.76" fill="#183349" stroke="white" stroke-width="0.72"/>
+<text x="290.25" y="180.90" font-size="6.84" fill="#183349" stroke="#fffdf6" paint-order="stroke" stroke-width="1.71">WC</text>
+<text x="278.00" y="265.96" font-size="8.45" fill="white">1</text>
+<text x="357.00" y="264.96" font-size="8.45" fill="white">1</text>
+<text x="419.00" y="268.76" font-size="7.88" fill="white">1</text>
+<text x="426.00" y="185.96" font-size="8.45" fill="white">1</text>
+<text x="532.50" y="224.45" font-size="8.44" fill="white">1</text>
+<text x="599.00" y="176.96" font-size="8.45" fill="white">1</text>
+<text x="532.00" y="394.96" font-size="8.45" fill="white">2</text>
+<text x="434.00" y="351.56" font-size="7.32" fill="white">C</text>
+<text x="370.50" y="379.40" font-size="6.84" fill="#183349" stroke="#fffdf6" paint-order="stroke" stroke-width="1.71">ベビー</text>
+<text x="476.00" y="293.04" font-size="8.67" fill="#183349" stroke="#fffdf6" paint-order="stroke" stroke-width="2.17">吹抜</text>
+<text x="321.00" y="412.96" font-size="8.45" fill="white">1</text>
+</g></svg>

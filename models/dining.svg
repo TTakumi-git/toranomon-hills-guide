@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="230.64 130.64 391.73 308.73" width="1567" height="1235">
+<title>フロア平面図　station-4f</title>
+<defs>
+<path id="building" d="M240,161 290,161 290,140 563,140 563,161 613,161 613,220 567,251 538,251 538,340 548,340 557,361 557,430 294,430 294,341 240,251Z"/>
+<clipPath id="site"><use href="#building"/></clipPath>
+<pattern id="h" width="4.05" height="4.05" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+<rect width="100%" height="100%" fill="#d0d6d8"/>
+<path d="M0 0V7.94" stroke="#b9c2c6" stroke-width="1.03"/></pattern></defs>
+<use href="#building" fill="#fffcf5" stroke="#fff8e8" stroke-linejoin="round" stroke-width="4.13"/>
+<g clip-path="url(#site)" stroke-linejoin="round" stroke="#fffaf1" stroke-width="0.87">
+<path d="M290,140 563,140 563,161 540,161 540,183 517,183 517,161 290,161Z" fill="url(#h)"/>
+<path d="M240,161 307,161 307,196 273,196 273,184 240,184Z" fill="#d2e4ea"/>
+<path d="M240,184 266,184 266,232 272,232 272,292 265,292 240,251Z" fill="url(#h)"/>
+<path d="M327,214 399,214 399,251 327,251Z" fill="url(#h)"/>
+<path d="M411,214 503,214 503,251 411,251Z" fill="url(#h)"/>
+<path d="M327,326 399,326 399,394 327,394Z" fill="url(#h)"/>
+<path d="M455,326 505,326 505,394 411,394 411,372 441,372 441,362 455,362Z" fill="url(#h)"/>
+<path d="M411,326 455,326 455,362 441,362 441,372 411,372Z" fill="#3c768b"/>
+<path d="M431,251 538,251 538,340 505,340 505,326 459,326Z" fill="#e0eaf1"/>
+<path d="M431 251L538 340M538 251L431 340" fill="none" stroke="#8da9b6" stroke-width="0.44"/>
+<path d="M329,288 389,288 389,326 329,326Z" fill="#e0eaf1"/>
+<path d="M329 288L389 326M389 288L329 326" fill="none" stroke="#8da9b6" stroke-width="0.44"/>
+<path d="M515,340 548,340 557,361 557,405 515,405Z" fill="#ecc29a"/>
+<path d="M487,405 557,405 557,430 487,430Z" fill="#ecc29a"/>
+<path d="M441,405 487,405 487,430 441,430Z" fill="#ecc29a"/>
+<path d="M395,405 441,405 441,430 395,430Z" fill="#ecc29a"/>
+<path d="M362,405 395,405 395,430 362,430Z" fill="#ecc29a"/>
+<path d="M326,405 362,405 362,430 326,430Z" fill="#ecc29a"/>
+<path d="M294,348 306,348 306,361 314,361 314,405 326,405 326,430 294,430Z" fill="#ecc29a"/>
+<path d="M267,292 272,292 272,256 306,256 306,348 294,348 294,341Z" fill="#ecc29a"/>
+<path d="M272,202 306,202 306,256 272,256Z" fill="#ecc29a"/>
+<path d="M319,223 327,223 327,250 345,250 345,274 319,274Z" fill="#ecc29a"/>
+<path d="M345,250 399,250 397,261 391,270 382,274 345,274Z" fill="#ecc29a"/>
+<path d="M410,285 444,285 459,326 410,326Z" fill="#edc59a"/>
+<path d="M317,182 334,182 334,161 365,161 365,202 317,202Z" fill="#ecc29a"/>
+<path d="M365,161 395,161 395,202 365,202Z" fill="#ecc29a"/>
+<path d="M395,161 426,161 426,202 395,202Z" fill="#ecc29a"/>
+<path d="M426,161 456,161 456,202 426,202Z" fill="#ecc29a"/>
+<path d="M456,161 487,161 487,202 456,202Z" fill="#ecc29a"/>
+<path d="M487,161 517,161 517,183 540,183 540,202 487,202Z" fill="#ecc29a"/>
+<path d="M503,214 547,214 547,251 503,251Z" fill="#ecc29a"/>
+<path d="M547,214 613,214 613,220 567,251 547,251Z" fill="#ecc29a"/>
+<path d="M240,161 240,251 294,341 294,430 557,430 557,361 548,340" stroke="#637986" fill="none" stroke-width="1.11"/>
+<path d="M240,161 290,161 290,140 563,140 563,161 613,161 613,220 567,251" stroke="#637986" fill="none" stroke-width="1.11"/>
+<path d="M431,251 459,326 505,326 505,340 538,340" stroke="#637986" fill="none" stroke-width="0.79"/>
+<path d="M329,307 329,325 389,325 389,307" stroke="#637986" fill="none" stroke-width="0.79"/>
+<g transform="translate(325 298) rotate(0.00)" stroke="#567282" stroke-width="0.60">
+<rect y="-8.5" width="67.00" height="17" fill="#fdfbf3"/>
+<path d="M2.68 -6.80v13.60M5.36 -6.80v13.60M8.04 -6.80v13.60M10.72 -6.80v13.60M13.40 -6.80v13.60M16.08 -6.80v13.60M18.76 -6.80v13.60M21.44 -6.80v13.60M24.12 -6.80v13.60M26.80 -6.80v13.60M29.48 -6.80v13.60M32.16 -6.80v13.60M34.84 -6.80v13.60M37.52 -6.80v13.60M40.20 -6.80v13.60M42.88 -6.80v13.60M45.56 -6.80v13.60M48.24 -6.80v13.60M50.92 -6.80v13.60M53.60 -6.80v13.60M56.28 -6.80v13.60M58.96 -6.80v13.60M61.64 -6.80v13.60M64.32 -6.80v13.60" stroke="#8699a1"/>
+<path d="M0 0H67.00" stroke="#254e66" stroke-width="1.51"/>
+</g>
+<g transform="translate(575 203) rotate(-23.20)" stroke="#567282" stroke-width="0.60">
+<rect y="-6.5" width="30.46" height="13" fill="#fdfbf3"/>
+<path d="M2.77 -5.20v10.40M5.54 -5.20v10.40M8.31 -5.20v10.40M11.08 -5.20v10.40M13.85 -5.20v10.40M16.62 -5.20v10.40M19.39 -5.20v10.40M22.15 -5.20v10.40M24.92 -5.20v10.40M27.69 -5.20v10.40" stroke="#8699a1"/>
+<path d="M0 0H30.46" stroke="#254e66" stroke-width="1.51"/>
+</g>
+</g>
+<path d="M240,161 290,161 M290,140 290,161 M290,140 563,140 M563,140 563,161 M563,161 613,161 M613,161 613,220 M567,251 613,220 M538,251 567,251 M538,251 538,340 M538,340 548,340 M548,340 557,361 M557,361 557,430 M294,430 557,430 M294,341 294,430 M240,251 294,341 M240,161 240,251" fill="none" stroke-linecap="round" stroke="#496371" stroke-width="1.03"/>
+<g font-family="system-ui, sans-serif" text-anchor="middle" font-weight="700" stroke-linejoin="round">
+<rect x="429.28" y="344.33" width="7.45" height="9.35" rx="1.31" fill="#3c768b"/>
+<circle cx="536.00" cy="372.50" r="6.75" fill="#183349" stroke="white" stroke-width="0.71"/>
+<circle cx="522.00" cy="417.50" r="6.75" fill="#183349" stroke="white" stroke-width="0.71"/>
+<circle cx="464.00" cy="417.50" r="6.75" fill="#183349" stroke="white" stroke-width="0.71"/>
+<circle cx="418.00" cy="417.50" r="6.75" fill="#183349" stroke="white" stroke-width="0.71"/>
+<circle cx="378.50" cy="417.50" r="6.75" fill="#183349" stroke="white" stroke-width="0.71"/>
+<circle cx="344.00" cy="417.50" r="6.75" fill="#183349" stroke="white" stroke-width="0.71"/>
+<circle cx="310.00" cy="418.00" r="6.75" fill="#183349" stroke="white" stroke-width="0.71"/>
+<circle cx="291.00" cy="294.00" r="6.75" fill="#183349" stroke="white" stroke-width="0.71"/>
+<circle cx="289.00" cy="229.00" r="6.75" fill="#183349" stroke="white" stroke-width="0.71"/>
+<circle cx="329.00" cy="263.00" r="6.75" fill="#183349" stroke="white" stroke-width="0.71"/>
+<circle cx="372.00" cy="262.00" r="6.75" fill="#183349" stroke="white" stroke-width="0.71"/>
+<circle cx="434.50" cy="305.50" r="6.75" fill="#183349" stroke="white" stroke-width="0.71"/>
+<circle cx="350.00" cy="182.00" r="6.75" fill="#183349" stroke="white" stroke-width="0.71"/>
+<circle cx="380.00" cy="181.50" r="6.75" fill="#183349" stroke="white" stroke-width="0.71"/>
+<circle cx="410.50" cy="181.50" r="6.75" fill="#183349" stroke="white" stroke-width="0.71"/>
+<circle cx="441.00" cy="181.50" r="6.75" fill="#183349" stroke="white" stroke-width="0.71"/>
+<circle cx="471.50" cy="181.50" r="6.75" fill="#183349" stroke="white" stroke-width="0.71"/>
+<circle cx="500.00" cy="183.00" r="6.75" fill="#183349" stroke="white" stroke-width="0.71"/>
+<circle cx="525.00" cy="232.50" r="6.75" fill="#183349" stroke="white" stroke-width="0.71"/>
+<circle cx="567.00" cy="234.00" r="6.75" fill="#183349" stroke="white" stroke-width="0.71"/>
+<text x="290.25" y="180.89" font-size="6.83" fill="#183349" stroke="#fffdf6" paint-order="stroke" stroke-width="1.71">WC</text>
+<text x="433.00" y="351.56" font-size="7.30" fill="white">C</text>
+<text x="536.00" y="375.45" font-size="8.43" fill="white">1</text>
+<text x="522.00" y="420.45" font-size="8.43" fill="white">2</text>
+<text x="464.00" y="420.45" font-size="8.43" fill="white">3</text>
+<text x="418.00" y="420.45" font-size="8.43" fill="white">4</text>
+<text x="378.50" y="420.45" font-size="8.43" fill="white">5</text>
+<text x="344.00" y="420.45" font-size="8.43" fill="white">6</text>
+<text x="310.00" y="420.95" font-size="8.43" fill="white">7</text>
+<text x="291.00" y="296.95" font-size="8.43" fill="white">8</text>
+<text x="289.00" y="231.95" font-size="8.43" fill="white">9</text>
+<text x="329.00" y="265.53" font-size="7.22" fill="white">10</text>
+<text x="372.00" y="264.53" font-size="7.22" fill="white">11</text>
+<text x="434.50" y="308.03" font-size="7.22" fill="white">12</text>
+<text x="350.00" y="184.53" font-size="7.22" fill="white">13</text>
+<text x="380.00" y="184.03" font-size="7.22" fill="white">14</text>
+<text x="410.50" y="184.03" font-size="7.22" fill="white">15</text>
+<text x="441.00" y="184.03" font-size="7.22" fill="white">16</text>
+<text x="471.50" y="184.03" font-size="7.22" fill="white">17</text>
+<text x="500.00" y="185.53" font-size="7.22" fill="white">18</text>
+<text x="525.00" y="235.03" font-size="7.22" fill="white">19</text>
+<text x="567.00" y="236.53" font-size="7.22" fill="white">20</text>
+<text x="492.00" y="289.03" font-size="8.65" fill="#183349" stroke="#fffdf6" paint-order="stroke" stroke-width="2.16">吹抜</text>
+</g></svg>

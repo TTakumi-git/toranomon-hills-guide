@@ -1,8 +1,8 @@
 // Interactive version of the same geometry and camera used by Blender.
 // A .mesh is a gzipped JSON array of indexed triangles grouped by material.
 // The static Cycles render remains available without WebGL or streaming unzip.
-const yaw=Math.atan2(15,33)
-const pitch=Math.atan2(27,Math.hypot(15,33))
+// Match the plan-aligned Blender camera. Right on the official map is +X.
+const pitch=Math.atan2(34,36)
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
 
 function basis(a,b){
@@ -10,27 +10,29 @@ function basis(a,b){
   return [[y,x,0],[-x*s,y*s,c],[x*c,-y*c,s]]
 }
 
-function frame(model,dx,dy){
-  const [u,v,w]=basis(yaw+dx,pitch+dy)
-  // Tight frame around the actual slab at extreme angles while preserving
-  // the exact composition of the offline image at the default camera.
-  let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity
-  for(const [x,y] of model.outline){
-    const px=x*u[0]+y*u[1], py=x*v[0]+y*v[1]
-    minX=Math.min(minX,px)
-    maxX=Math.max(maxX,px)
-    minY=Math.min(minY,py-.8*v[2])
-    maxY=Math.max(maxY,py+3.25*v[2])
+export function frame(model,dx,dy){
+  const [u,v,w]=basis(dx,pitch+dy)
+  const {aspect}=model
+  let sx=dot(u,model.center),sy=dot(v,model.center),size=model.scale
+  if(dx || dy){
+    // A small turn can make a narrow floor much wider. The convex hull
+    // gives the exact projected bounds without scanning the whole mesh.
+    let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity
+    for(const point of model.hull){
+      const x=dot(u,point),y=dot(v,point)
+      minX=Math.min(minX,x)
+      maxX=Math.max(maxX,x)
+      minY=Math.min(minY,y)
+      maxY=Math.max(maxY,y)
+    }
+    sx=(minX+maxX)/2
+    sy=(minY+maxY)/2
+    size=Math.max(maxX-minX,aspect*(maxY-minY))*1.046
   }
-  const blend=Math.min(Math.abs(dx)*1.6+Math.abs(dy)*1.7,1)
-  const sx=dot(u,model.center)*(1-blend)+(minX+maxX)*blend/2
-  const sy=dot(v,model.center)*(1-blend)+(minY+maxY)*blend/2
-  const fit=Math.max(maxX-minX,1.5*(maxY-minY))*1.04
-  const size=model.scale*(1-blend)+fit*blend
-  const matrix=projection(u,v,w,sx,sy,size,size/1.5)
+  const matrix=projection(u,v,w,sx,sy,size,size/aspect)
   const marks={}
   for(const [key,pos] of Object.entries(model.marks)){
-    marks[key]=[50+100*(dot(u,pos)-sx)/size,50-150*(dot(v,pos)-sy)/size]
+    marks[key]=[50+100*(dot(u,pos)-sx)/size,50-100*aspect*(dot(v,pos)-sy)/size]
   }
   return {matrix,marks,eye:w}
 }
@@ -211,7 +213,7 @@ export function makeOrbit(canvas,position){
   const container=canvas.parentElement
   const spin=document.getElementById('spin')
   const hint=document.getElementById('orbitHelp')
-  let gpu,pending,version=0,ready=false,failed=false,raf,dx=0,dy=0
+  let gpu,pending,aspect=1.5,version=0,ready=false,failed=false,raf,dx=0,dy=0
   const limit=y=>Math.max(-pitch+.095,Math.min(1.33-pitch,y))
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   function clear(){
@@ -235,10 +237,11 @@ export function makeOrbit(canvas,position){
     gpu=null
   })
   function setSize(){
-    const width=Math.round(Math.min(1600,container.offsetWidth*Math.min(2,devicePixelRatio*1.26)))
-    if(width && canvas.width!==width){
+    const width=Math.round(Math.min(1800*Math.min(1,aspect),container.offsetWidth*Math.min(2,devicePixelRatio*1.26)))
+    const height=Math.round(width/aspect)
+    if(width && (canvas.width!==width || canvas.height!==height)){
       canvas.width=width
-      canvas.height=Math.round(width/1.5)
+      canvas.height=height
     }
   }
   function paint(x,y){
@@ -295,9 +298,11 @@ export function makeOrbit(canvas,position){
         pending=new AbortController()
         const data=await fetchGeometry(name,pending.signal)
         if(token!==version)return
+        if(!data.hull?.length)throw Error('Floor camera data missing')
         pending=null
         gpu ||=renderer(canvas)
         if(!gpu){failed=true;return}
+        aspect=data.aspect
         setSize()
         gpu.load(data)
         spin.hidden=hint.hidden=false

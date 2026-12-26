@@ -134,11 +134,11 @@ header nav button:is(:hover,[aria-current]):after{transform:scaleX(1)}
 #levelRail [aria-pressed=true] b{color:var(--gold);padding-left:8px}
 #levelRail [aria-pressed=true] svg{display:block;color:var(--gold)}
 #levelRail button:focus-visible{outline-offset:-3px}
-#exhibit{position:absolute;inset:var(--bar) 0 var(--bottom-row) calc(var(--edge) + var(--rail) + 2.7vw);display:grid;place-items:center;overflow:hidden;container-type:size;isolation:isolate}
-#diorama{position:relative;width:min(91cqw,137cqh);aspect-ratio:3/2;transition:transform .54s cubic-bezier(.2,.74,.24,1)}
+#exhibit{position:absolute;inset:var(--bar) 0 var(--bottom-row) calc(var(--edge) + var(--rail) + 2.7vw);display:grid;place-items:center;overflow:hidden;container-type:size;isolation:isolate;padding-bottom:54px;touch-action:none}
+/* Preserve each drawing's proportions, including the long decks and tall Glass Rock. */
+#diorama{position:relative;width:min(var(--frame-width,94cqw),calc(96cqh * var(--aspect,1.5)));aspect-ratio:var(--aspect,1.5);transition:transform .54s cubic-bezier(.2,.74,.24,1)}
 #cutaway{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 29px 21px #00081980)}
 #landmarks{position:absolute;inset:0;pointer-events:none}
-#exhibit{touch-action:none}
 #exhibit.large{cursor:grab}
 #exhibit.dragging{cursor:grabbing}
 .dragging #diorama{transition:none}
@@ -154,6 +154,8 @@ header nav button:is(:hover,[aria-current]):after{transform:scaleX(1)}
 .place.scene span svg{color:var(--gold)}
 .place:hover span,.place:focus-visible span{background:#1b3452;color:var(--gold);border-color:#fff}
 #modelControls{position:absolute;right:var(--edge);bottom:12px}
+#modelControls #floorPlan[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+#diorama.plan #cutaway{filter:drop-shadow(0 11px 14px #00081952)}
 #floorDetails{position:absolute;bottom:0;right:var(--edge);left:calc(var(--edge) + var(--rail) + 6vw);height:var(--bottom-row);display:flex;align-items:flex-start;justify-content:space-between;gap:3.1vw;padding-top:clamp(18px,3vh,42px);border-top:1px solid var(--line)}
 #floorTitle{font-weight:500;font-size:clamp(20px,min(1.95vw,3.75dvh),36px);letter-spacing:.05em;display:flex;align-items:center;gap:20px;line-height:1.3;white-space:nowrap}
 #floorTitle span{font:300 clamp(28px,min(2.74vw,5dvh),56px)/1 var(--light);color:var(--gold);letter-spacing:.015em}
@@ -166,19 +168,20 @@ header nav button:is(:hover,[aria-current]):after{transform:scaleX(1)}
 #floor>.visualNote,#visit>.visualNote{position:absolute;left:var(--edge);bottom:max(21px,3.75vh)}
 
 /* Full-screen spot guide */
-#visit{background:var(--navy)}
-#visit:before{content:"";z-index:1;background:linear-gradient(#020b1b99,transparent 22%,transparent 48%,#030b1891 87%,#030918c9),linear-gradient(34deg,#040d1ebd,transparent 57%);pointer-events:none}
+#visit{background:#051328}
+#visit:before{content:"";z-index:1;background:linear-gradient(#020b1bba,transparent 24%,transparent 51%,#030b187a 87%,#030918c9),linear-gradient(40deg,#040d1ee0,#040d1e60 31%,transparent 54%);pointer-events:none}
 #visit>*:not(#visitImage){position:absolute;z-index:2}
-#visit .textBack{top:calc(var(--bar) + 22px);left:var(--edge)}
+#visit .textBack{top:calc(var(--bar) + 22px);left:var(--edge);text-shadow:0 1px 5px #000c}
 #visitContent{left:var(--edge);bottom:14.7%;width:min(54%,740px);text-shadow:0 1px 10px #0006}
 #visitLevel{font-size:clamp(13px,1vw,18px);letter-spacing:.13em}
 #visitTitle{font:300 clamp(40px,5.45vw,93px)/1.36 var(--light),"Yu Gothic UI","Meiryo",sans-serif;margin:10px 0 13px;letter-spacing:.045em}
-#visitText{max-width:34em;text-wrap:balance;letter-spacing:.06em;line-height:1.95;font-size:clamp(14px,1.07vw,20px)}
+#visitText{max-width:34em;text-wrap:balance;word-break:auto-phrase;letter-spacing:.06em;line-height:1.95;font-size:clamp(14px,1.07vw,20px)}
 #visitGuide{margin-top:clamp(19px,3.6vh,46px)}
 #visitSteps{right:var(--edge);bottom:12.5%;display:grid;justify-items:center;gap:20px}
 #visitCount{font:400 13px/1 var(--latin);letter-spacing:.07em;text-align:center;display:grid;justify-items:center;gap:11px}
 #visitCount span{height:32px;width:1px;background:#ffffff80}
-#visitSteps button{background:#0612223d}
+#visitSteps button{background:#0612226b}
+#visitCount,body[data-view=visit] header{text-shadow:0 1px 4px #020b1bab}
 #visitSteps button:hover{background:#ffffff2b}
 
 @media(max-width:1130px){
@@ -219,7 +222,7 @@ header nav button:is(:hover,[aria-current]):after{transform:scaleX(1)}
  #officialMap{font-size:12px;gap:6px;letter-spacing:.02em}
  .place>span{font-size:11px;gap:5px;padding:10px}
  #levelRail button{font-size:11.5px;gap:7px}
- #diorama{width:min(96cqw,137cqh)}
+ #diorama{--frame-width:96cqw}
  #levelRail [aria-pressed=true] b{padding-left:3px}
  .buildingPick{font-size:16px;letter-spacing:.025em}
 }
@@ -250,6 +253,16 @@ header nav button:is(:hover,[aria-current]):after{transform:scaleX(1)}
  .visualNote svg{width:12px;height:12px}
 }
 @media(orientation:portrait){
+ /* Keep the landmark above the copy and retain more of the landscape on phones. */
+ #visitImage img{height:77%;mask-image:linear-gradient(#000 75%,transparent)}
+ #visitImage img:is([src$="/deck.jpg"],[src$="/alley.jpg"],[src$="/books-3f.jpg"],[src$="/garden.jpg"],[src$="/lounge.jpg"]){
+   --frame:min(67%,130vw);
+   top:calc(74% - var(--frame));height:var(--frame);
+   mask-image:linear-gradient(transparent,#000 12%,#000 79%,transparent)
+ }
+ #visitImage img[src$="/deck.jpg"]{--frame:63%;top:6%;mask-image:linear-gradient(transparent,#000 9%,#000 84%,transparent)}
+ #visitImage img[src$="/garden.jpg"]{--frame:min(63%,117vw)}
+ #visitImage img[src$="/alley.jpg"]{--frame:69%;top:10%}
  #sky{background:linear-gradient(#051b49,#073184 28%,#041127 65%)}
  #skyImage{mask-image:linear-gradient(transparent,#000 9.7%)}
  #skyShade{background:linear-gradient(#0313344a,transparent 35%,transparent 56%,#0513273d 65%,#051327c9 79%,#041127fa)}
@@ -293,7 +306,7 @@ header nav button:is(:hover,[aria-current]):after{transform:scaleX(1)}
  #levelRail [aria-pressed=true]:before{inset:auto 0 0;height:2px;width:auto}
  #levelRail button:is(:hover,[aria-pressed=true]){background:linear-gradient(0deg,#ffdfb219,transparent)}
  #exhibit{inset:calc(var(--head) + 102px) 0 var(--bottom-row)}
- #diorama{width:min(98cqw,145cqh)}
+ #diorama{--frame-width:98cqw}
  .place>span{padding:9px 10px;gap:5px;font-size:11px;letter-spacing:0}
  .place>span svg{width:13px;height:13px}
  #modelControls{bottom:13px}
@@ -307,15 +320,15 @@ header nav button:is(:hover,[aria-current]):after{transform:scaleX(1)}
  .go span svg{width:18px}
  #officialMap{font-size:12px;gap:6px}
  #floor>.visualNote,#visit>.visualNote{bottom:max(13px,env(safe-area-inset-bottom))}
- #visit:before{background:linear-gradient(#020b1bbb,transparent 30%,transparent 44%,#030b18be 81%,#030918f5)}
+ #visit:before{background:linear-gradient(#020b1bcc,#020b1b75 13%,transparent 27%,transparent 55%,#030b1880 75%,#030918e6)}
  #visit .textBack{top:calc(var(--bar) + 9px)}
- #visitContent{bottom:15%;width:calc(100% - 2 * var(--edge) - 54px)}
+ #visitContent{bottom:max(69px,10dvh);width:calc(100% - 2 * var(--edge) - 54px)}
  #visitTitle{font-size:clamp(26px,8.65vw,52px);letter-spacing:.015em;margin:12px 0;overflow-wrap:anywhere}
  #visitText{font-size:clamp(13px,3.3vw,17px);letter-spacing:.022em}
  #visitLevel{font-size:12px}
  #visitGuide{margin-top:22px;gap:14px}
  .go span,#visitSteps button{width:39px;height:39px}
- #visitSteps{bottom:15%;gap:17px}
+ #visitSteps{bottom:max(69px,10dvh);gap:17px}
 }
 
 #skyVisual.inset #skyImage{mask-image:linear-gradient(transparent,#000 7%)}
@@ -332,6 +345,13 @@ header nav button:is(:hover,[aria-current]):after{transform:scaleX(1)}
  #skyVisual.lifted #skyImage{mask-image:linear-gradient(transparent,#000 9.7%,#000 80%,transparent)}
  #skyVisual.lower #skyShade{background:linear-gradient(#0313344a,transparent 35%,transparent 53%,#06152e63 69%,#041127f0)}
  #skyVisual.lower+#hero{filter:none}
+}
+@media(max-height:710px) and (orientation:portrait){
+ #visitContent,#visitSteps{bottom:max(49px,calc(env(safe-area-inset-bottom) + 32px))}
+ #visitSteps{gap:12px}
+ #visitTitle{margin:5px 0 7px}
+ #visitText{line-height:1.65}
+ #visitGuide{margin-top:13px}
 }
 @media(max-width:365px) and (orientation:portrait){
  #floorCard>div button{width:32px;min-height:31px}
@@ -428,5 +448,10 @@ header nav button:is(:hover,[aria-current]):after{transform:scaleX(1)}
 @media(max-height:560px) and (orientation:landscape),(max-height:650px) and (orientation:portrait),(max-width:700px) and (orientation:landscape){
  #orbitHelp{display:none}
  #modelControls{flex-direction:column;right:10px;bottom:50%;transform:translateY(50%);gap:6px}
- #exhibit{padding-right:36px}
+ #exhibit{padding:0 44px 0 0}
+ /* Keep the five controls inside the drawing on short screens. */
+ @container (height < 185px){
+  #modelControls{gap:3px}
+  #exhibit #modelControls button{--size:clamp(24px,20cqh - 4px,31px);width:var(--size);height:var(--size);font-size:12px}
+ }
 }

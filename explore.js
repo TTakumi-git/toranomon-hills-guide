@@ -1,8 +1,8 @@
 import {makeOrbit} from './orbit.js'
 import {bindCamera,clamp,zoomStep,maxZoom} from './view-controls.js'
 import {icon} from './icons.js'
-import {towers, building, levelOf, visits, photoPath} from './floors.js'
-import {anchors} from './anchors.js'
+import {towers, building, levelOf, visits, scenePhotos, photoPath} from './floors.js'
+import {anchors,aspects} from './anchors.js'
 
 const $ = id => document.getElementById(id)
 const pad = i => String(i).padStart(2,'0')
@@ -34,6 +34,7 @@ function changePhoto(container,id,direction=0,entering=false) {
   img.alt=''
   img.draggable=false
   img.fetchPriority='high'
+  if(container.id==='visitImage')img.style.objectPosition=scenePhotos[id].focus
   img.src=path
   if(container.id==='skyImage')img.style.borderImageSource='url("'+path+'")'
   if(entering){
@@ -58,9 +59,9 @@ function changePhoto(container,id,direction=0,entering=false) {
 }
 
 export function makeExplore({map,onLeave,onLocation,openGuide,restoreGuide}){
-  let tower=towers[0],floor=levelOf(tower,tower.main),visitID='',view=''
+  let tower=towers[0],floor=levelOf(tower,tower.main),visitID='',visitPhoto='',view=''
   let drag,swiped=false
-  let scale=1,panX=0,panY=0
+  let scale=1,panX=0,panY=0,planMode=false
   const orbit=makeOrbit($('liveFloor'),coords=>{
     if(view!=='floor')return
     for(const tag of $('landmarks').children){
@@ -363,22 +364,25 @@ export function makeExplore({map,onLeave,onLocation,openGuide,restoreGuide}){
   function magnify(next,x,y){
     const box=$('exhibit')
     const old=scale
-    scale=next<1.001?1:clamp(next,1,maxZoom)
+    const limit=planMode?5:maxZoom
+    scale=next<1.001?1:clamp(next,1,limit)
     const zoomed=scale>1
     box.classList.toggle('large',zoomed)
-    $('orbitHelp').textContent=zoomed?'ドラッグで移動':'ドラッグで回転'
-    $('expandModel').disabled=scale===maxZoom
+    $('orbitHelp').textContent=zoomed?'ドラッグで移動':planMode?'拡大して区画を確認':'ドラッグで回転'
+    $('expandModel').disabled=scale===limit
     $('shrinkModel').disabled=!zoomed
     if(!zoomed){slide(0,0);return}
-    const area=box.getBoundingClientRect()
-    const px=x==null?0:x-area.left-area.width/2,py=y==null?0:y-area.top-area.height/2
+    const area=box.getBoundingClientRect(),model=$('diorama')
+    const px=x==null?0:x-area.left-model.offsetLeft-model.offsetWidth/2
+    const py=y==null?0:y-area.top-model.offsetTop-model.offsetHeight/2
     slide(px+(panX-px)*scale/old,py+(panY-py)*scale/old)
   }
   function slide(x,y){
     const model=$('diorama')
     const box=$('exhibit')
-    const dx=Math.max(0,(model.offsetWidth*scale-box.clientWidth)/2+20)
-    const dy=Math.max(0,(model.offsetHeight*scale-box.clientHeight)/2+30)
+    const cx=model.offsetLeft+model.offsetWidth/2,cy=model.offsetTop+model.offsetHeight/2
+    const dx=Math.max(0,model.offsetWidth*scale/2-cx+24)
+    const dy=Math.max(0,model.offsetHeight*scale/2-cy+26)
     panX=clamp(x,-dx,dx)
     panY=clamp(y,-dy,dy)
     model.style.transform='translate('+panX+'px,'+panY+'px) scale('+scale+')'
@@ -388,7 +392,7 @@ export function makeExplore({map,onLeave,onLocation,openGuide,restoreGuide}){
   function positionMarks(){
     // Fit captions around the projected anchors without covering neighbouring
     // destinations or the zoom and orbit buttons. Only captions are moved.
-    if(view!=='floor')return
+    if(view!=='floor'||planMode)return
     const model=$('diorama'), box=$('exhibit')
     const w=box.clientWidth,h=box.clientHeight
     const control=$('modelControls').getBoundingClientRect()
@@ -446,6 +450,29 @@ export function makeExplore({map,onLeave,onLocation,openGuide,restoreGuide}){
       rail.append(btn)
     }
   }
+  function displayFloor(intro=false,delay=0){
+    const img=$('cutaway'),mode=$('floorPlan'),model=$('diorama')
+    const suffix=planMode?'.svg':'.webp'
+    const src='models/'+floor.model+suffix
+    model.style.setProperty('--aspect',aspects[floor.model][Number(planMode)])
+    model.classList.toggle('plan',planMode)
+    $('landmarks').hidden=planMode
+    mode.setAttribute('aria-pressed',String(planMode))
+    mode.textContent=planMode?'3D':'2D'
+    mode.title=planMode?'立体図を表示':'平面図を表示'
+    if(img.getAttribute('src')!==src)img.src=src
+    img.alt=tower.name+' '+floor.id+' '+floor.name+(planMode?'の平面図':'の立体図')
+    if(planMode){
+      orbit.stop()
+      $('orbitHelp').hidden=false
+    }else orbit.load(floor.model,intro,delay)
+    magnify(1)
+  }
+  $('floorPlan').onclick=()=>{
+    stopCamera()
+    planMode=!planMode
+    displayFloor()
+  }
   function goFloor(id=tower.id,level=floor.id,replace=false){
     const old=tower
     stopCamera()
@@ -459,21 +486,19 @@ export function makeExplore({map,onLeave,onLocation,openGuide,restoreGuide}){
     }
     revealLevel()
     const img=$('cutaway')
-    const model='models/'+floor.model+'.webp'
-    if(img.getAttribute('src')!==model)img.src=model
-    img.alt=tower.name+' '+floor.id+' '+floor.name+'の立体イメージ'
+    if(prev!=='floor')planMode=false
     $('floorTitle').innerHTML='<span>'+floor.id+'</span>'+floor.name
     $('floorInfo').textContent=floor.description
     $('officialMap').href=floor.url
-    $('officialMap').innerHTML=(floor.access?'公式アクセス案内':'公式フロアマップ')+icon('out')
+    const officialTitle=floor.url.includes('.pdf')?'公式フロア図（PDF）':floor.access?'公式アクセス案内':'公式フロアマップ'
+    $('officialMap').innerHTML=officialTitle+icon('out')
     const first=floor.marks[0]
     const action=$('seePlace')
     action.hidden=!!first.map
     action.innerHTML=(first.scene?'スポットを見る':first.spot?'音声ガイド':first.title)+'<span>'+icon('forward')+'</span>'
     action.onclick=()=>$('landmarks').firstElementChild.click()
     $('landmarks').replaceChildren(...floor.marks.map(markButton))
-    magnify(1)
-    orbit.load(floor.model,prev==='sky'||prev==='map',prev==='map'?530:0)
+    displayFloor(prev==='sky'||prev==='map',prev==='map'?530:0)
     if(prev==='floor'){
       motion(img,[{opacity:.18,transform:'translateY(5%) scale(.96)'},{opacity:1,transform:'none'}],500)
       motion($('landmarks'),[{opacity:0},{opacity:1}],330,120)
@@ -488,13 +513,17 @@ export function makeExplore({map,onLeave,onLocation,openGuide,restoreGuide}){
     const rect=tag?.getBoundingClientRect()
     const pos=rect && rect.width ? [rect.x+rect.width/2,rect.y+rect.height/2] : null
     const prev=reveal('visit',pos)
-    const [towerID,level,title,point,text]=visits[key]
-    if(!floor.marks.some(m=>m.scene===key))setLocation(towerID,level)
+    const [towerID,level,title,point]=visits[key]
+    if(!target)setLocation(towerID,level)
     visitID=key
-    changePhoto($('visitImage'),key,direction,prev!=='visit')
+    visitPhoto=target?.photo || key
+    const {text,source,credit}=scenePhotos[visitPhoto]
+    changePhoto($('visitImage'),visitPhoto,direction,prev!=='visit')
     $('visitTitle').textContent=title
     $('visitLevel').textContent=tower.name+'　/　'+floor.id
     $('visitText').textContent=text
+    $('visitSource').href=source
+    $('visitSource').textContent=title+'の参考写真を見る（'+credit+'）'
     $('visitGuide').onclick=()=>openGuide('spot',point)
     $('visitCount').innerHTML=pad(sceneIDs.indexOf(key)+1)+'<span></span>'+pad(sceneIDs.length)
     motion($('visitContent'),[{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],520,direction?310:420)
@@ -511,7 +540,7 @@ export function makeExplore({map,onLeave,onLocation,openGuide,restoreGuide}){
   function relight(){
     if(view==='map')map.relight()
     if(view==='sky')changePhoto($('skyImage'),tower.id)
-    if(view==='visit')changePhoto($('visitImage'),visitID)
+    if(view==='visit')changePhoto($('visitImage'),visitPhoto)
     if(view==='floor')orbit.relight()
   }
   function changeTower(delta){
@@ -592,7 +621,7 @@ export function makeExplore({map,onLeave,onLocation,openGuide,restoreGuide}){
   $('homeAngle').onclick=()=>{magnify(1);orbit.reset()}
   const stopCamera=bindCamera($('exhibit'),{
     width:()=>$('diorama').offsetWidth,
-    canRotate:()=>scale===1&&orbit.ready,
+    canRotate:()=>!planMode&&scale===1&&orbit.ready,
     begin:mode=>{if(mode==='rotate')orbit.begin()},
     turn:(x,y)=>{if(orbit.ready)orbit.move(x,y)},
     pan:(x,y)=>{if(scale>1)slide(panX+x,panY+y)},
@@ -690,7 +719,7 @@ export function makeExplore({map,onLeave,onLocation,openGuide,restoreGuide}){
       case 'ArrowDown': shift(1);break
       case 'ArrowLeft': view==='visit'?shift(-1):changeTower(-1);break
       case 'ArrowRight': view==='visit'?shift(1):changeTower(1);break
-      case 'Escape': if(scale>1)magnify(1);else if(view==='visit')goFloor();else if(view==='floor')showSky();else showMap();break
+      case 'Escape': if(scale>1)magnify(1);else if(view==='floor'&&planMode)$('floorPlan').click();else if(view==='visit')goFloor();else if(view==='floor')showSky();else showMap();break
       case 'Enter': if(view==='sky'&&!e.target.closest('button,a'))goFloor();else return;break
       default:return
     }
