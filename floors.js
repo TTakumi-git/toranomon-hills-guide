@@ -1,3 +1,5 @@
+import {towerNames} from './towers.js'
+
 // The floor selector contains public destinations, not every storey of the towers.
 // The official site remains the source for current rooms, tenants and routes.
 const official = 'https://www.toranomonhills.com/floor_map/'
@@ -28,7 +30,7 @@ const map = (anchor, title) => ({anchor,title,map:true})
 // from left to right. Underground levels are projected below the entrance.
 export const towers = [
   {
-    id:'station', name:'ステーションタワー', en:'Station Tower', main:'45F', stats:['49F','266m'],
+    id:'station', name:towerNames.station, en:'Station Tower', main:'45F', stats:['49F','266m'],
     bounds:[199,67,522,930],
     floors:[
       floor('45F','TOKYO NODE','8階から専用エレベーターでアライバルホールへ。ギャラリーは中央の通路を挟んでA・B・Cに分かれます。','gallery',[[231,194],[290,185],[386,187],[460,175],[521,226]],
@@ -54,7 +56,7 @@ export const towers = [
     ]
   },
   {
-    id:'mori', name:'森タワー', en:'Mori Tower', main:'2F', stats:['52F','247m'],
+    id:'mori', name:towerNames.mori, en:'Mori Tower', main:'2F', stats:['52F','247m'],
     bounds:[192,102,548,869],
     floors:[
       floor('51F','アンダーズ 東京','1階からシャトルエレベーターで51階へ。中央にラウンジ、窓側にダイニングとスタジオがあります。','lounge',[[224,248],[247,241],[384,236],[414,239],[511,269]],
@@ -72,7 +74,7 @@ export const towers = [
     ]
   },
   {
-    id:'business', name:'ビジネスタワー', en:'Business Tower', main:'3F', stats:['36F','185m'],
+    id:'business', name:towerNames.business, en:'Business Tower', main:'3F', stats:['36F','185m'],
     bounds:[134,120,653,916],
     floors:[
       floor('4F','飲食店・ARCH','ショップ、カフェ、レストランのほか、アーチ インキュベーションセンターがあります。','arch',[[162,742],[296,759],[605,746]],
@@ -88,7 +90,7 @@ export const towers = [
     ]
   },
   {
-    id:'residence', name:'レジデンシャルタワー', en:'Residential Tower', main:'1F', stats:['54F','220m'],
+    id:'residence', name:towerNames.residence, en:'Residential Tower', main:'1F', stats:['54F','220m'],
     bounds:[203,100,503,894],
     floors:[
       floor('2F','歩行者デッキ','歩行者デッキに面して洋菓子店があります。スパの利用条件は事前にご確認ください。住居部分は居住者専用です。','promenade',[[208,815],[378,829],[499,812]],
@@ -98,7 +100,7 @@ export const towers = [
     ]
   },
   {
-    id:'glass', name:'グラスロック', en:'Glass Rock', main:'2F', stats:['4F','B2F'],
+    id:'glass', name:towerNames.glass, en:'Glass Rock', main:'2F', stats:['4F','B2F'],
     bounds:[115,148,844,878],
     floors:[
       floor('4F','パートナーズラウンジ','グラスロックのパートナーズラウンジです。利用条件を事前にご確認ください。','partners',[[178,398],[268,316],[544,420],[790,518]],

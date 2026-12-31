@@ -251,3 +251,88 @@ details{margin-top:16px}summary{cursor:pointer}
  #conversation{margin:12px auto}
  #suggestions{margin-top:12px;padding-top:12px}
 }
+
+#loadStatus{position:fixed;bottom:12%;left:50%;transform:translateX(-50%);z-index:25;pointer-events:none;background:#07182f;color:white;border-radius:8px;padding:10px 15px;max-width:90vw}
+
+
+/* Shared navigation and controls */
+:root{
+ --navy:#07182f;--ice:#dbecff;--gold:#ffdda6;--edge:clamp(32px,4.1vw,86px);
+ --line:rgb(235 244 255 / .29);--latin:"Segoe UI",Arial,sans-serif;
+ --light:"Segoe UI Light","Helvetica Neue",Arial,sans-serif;
+ --bar:clamp(76px,10vh,104px);
+ background:var(--navy)
+}
+body{overflow:hidden;-webkit-font-smoothing:antialiased}
+header{position:absolute;inset:0 0 auto;height:var(--bar);justify-content:space-between;padding:0 var(--edge);background:none;box-shadow:none;color:white;z-index:12}
+header,header button,#explore button,#explore a{font-weight:500}
+header button:hover,#explore a:hover,#explore button:hover{color:var(--gold)}
+header button:focus-visible,#explore :focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+#explore [tabindex="-1"]:focus{outline:none}
+#home{font-size:19px;font-weight:600;letter-spacing:.095em;gap:11px;flex:none}
+#home small{font:500 8px/1.85 var(--latin);letter-spacing:.19em;color:inherit}
+#home img{width:34px;height:37px;filter:brightness(0) invert(1)}
+header nav{font-size:14px;white-space:nowrap}
+header nav button{border:none;position:relative;width:auto;letter-spacing:.06em;padding:0;border-radius:0}
+header nav button:after{content:"";position:absolute;bottom:1px;height:1px;left:0;right:.06em;background:currentColor;transform:scaleX(0);transition:transform .32s}
+header nav button:is(:hover,[aria-current]):after{transform:scaleX(1)}
+#utility{display:flex;align-items:center;gap:clamp(17px,2vw,36px)}
+#audioGuide{padding:0 19px;height:41px;border:1px solid #ffffff94;border-radius:99px;letter-spacing:.062em;font-size:13px;gap:10px}
+#audioGuide:hover,.circle:hover{background:#ffffff20;border-color:white}
+#audioGuide svg{width:18px;stroke-width:1.6}
+#openMenu{width:38px;height:44px;margin-right:-6px}
+#openMenu svg{width:25px;height:25px;stroke-width:1.32}
+#menu{width:min(378px,92vw)}
+.menuList{margin-top:20px;display:grid}
+.menuList>*{display:flex;justify-content:flex-start;align-items:center;font-size:15px;border-top:1px solid var(--border);padding:13px 2px;gap:18px;color:inherit;text-decoration:none}
+#menu .menuList button{border-width:1px 0 0;border-radius:0;padding:12px 3px;font-size:15px}
+.menuList svg{color:var(--green);stroke-width:1.55}
+.eyebrow>span{width:37px;height:1px;background:currentColor}
+.go span,.circle{display:inline-flex;align-items:center;justify-content:center;width:45px;height:45px;border:1px solid #ffffffa6;border-radius:50%;transition:color .28s,background-color .28s,transform .4s}
+.go svg,.circle svg{width:21px;height:21px}
+.towerControls,.skyNotes,#buildingTabs,#sky .skyNotes>*,.visualNote{display:flex;align-items:center}
+.visualNote{gap:6px;font-size:11px;color:#c7d3e4;letter-spacing:.04em}
+.visualNote svg{width:14px;height:14px}
+@media(max-width:1130px){
+ :root{--edge:3.35vw}
+ #home{font-size:17px;gap:9px}
+ #home img{width:30px;height:34px}
+ #home small{font-size:7px}
+ header nav button{font-size:12px}
+ #utility{gap:12px}
+ #audioGuide{padding:0 13px;font-size:12px;height:38px}
+}
+@media(max-width:945px){
+ :root{--bar:68px}
+}
+@media(max-aspect-ratio: 4/5), (max-width:650px) and (orientation:portrait){
+ :root{--edge:clamp(18px,5.25vw,50px);--bar:clamp(64px,8vh,94px)}
+ #home{font-size:clamp(15px,3.9vw,21px);gap:7px;letter-spacing:.07em}
+ #home small{font-size:clamp(6.3px,1.63vw,9px)}
+ #home img{width:clamp(25px,6.7vw,34px);height:auto}
+ #audioGuide{padding:0 12px;height:36px;font-size:11px;gap:6px}
+ #audioGuide svg{width:16px;height:17px}
+ #utility{gap:12px}
+ #openMenu{width:33px}
+ #openMenu svg{width:23px}
+ .visualNote{font-size:10px;letter-spacing:0;gap:4px}
+ .visualNote svg{width:12px;height:12px}
+}
+@media(max-width:365px) and (orientation:portrait){
+ #home{font-size:14px;gap:6px}
+ #home small{font-size:5.9px}
+ #home img{width:22px}
+ #utility{gap:6px}
+ #audioGuide{padding:0 9px;font-size:10px;height:34px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ :root{--bar:51px;--edge:3vw}
+ #home{font-size:14px;gap:6px}
+ #home img{width:23px;height:auto}
+ #home small{font-size:5.8px}
+ #audioGuide{height:32px;font-size:11px;padding:0 12px}
+ #openMenu svg{width:20px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}

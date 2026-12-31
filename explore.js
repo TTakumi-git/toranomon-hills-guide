@@ -1,6 +1,7 @@
-import {makeOrbit} from './orbit.js'
+import {core,view as buffer} from './core.js'
 import {bindCamera,clamp,zoomStep,maxZoom} from './view-controls.js'
 import {icon} from './icons.js'
+import {towerIcon} from './towers.js'
 import {towers, building, levelOf, visits, scenePhotos, photoPath} from './floors.js'
 import {anchors,aspects} from './anchors.js'
 
@@ -11,18 +12,22 @@ const touchLayout = matchMedia('(orientation: portrait)')
 const visual = $('skyVisual')
 const root = $('explore')
 const sceneIDs = Object.keys(visits)
+const route=buffer('ROUTE',Uint32Array,5)
+const screens=['map','sky','floor','visit']
+const labels=buffer('LABELS',Float64Array,64*6)
+const towerIndex=id=>towers.findIndex(t=>t.id===id)
+const levelIndex=(index,level)=>towers[index]?.floors.findIndex(f=>f.id===level)??-1
+for(const [i,t] of towers.entries()){
+  core.tower(i,t.floors.length,levelIndex(i,t.main))
+  for(const [j,f] of t.floors.entries()){
+    for(const mark of f.marks){
+      if(!mark.scene)continue
+      const [id,level]=visits[mark.scene]
+      core.entrance(sceneIDs.indexOf(mark.scene),i,j,t.id===id&&f.id===level)
+    }
+  }
+}
 const ease = 'cubic-bezier(.21,.77,.23,1)'
-const outline = {
-  station:'M4 34V4l4-1 6 .3L18 2l3 3v29M8 3l.8 23M14 3.3l-.7 23M18 2v32M3 34v-8h11v8M3 28h11M4 8l4-1 6 .3 4-1 3 3',
-  mori:'M4 34V1Q13 9 16 9L21 7v27M4 1l17 6M8 6v22M12 8v21M16 9v19M3 28q2 5 19-1',
-  business:'M4 29V10l5-4L21 9v20l2 5M4 29l-2 5M9 6v27'+[10,14,18,22,26,30].map(y=>'M4 '+(y+1)+'L9 '+y+'l12 1').join(''),
-  residence:'M6 30V5l7-3 6 4v24l2 4M6 30l-2 4M13 2v32'+[6,9,12,15,18,21,24,27,30].map(y=>'M6 '+(y+1)+'L13 '+y+'l6 1').join(''),
-  glass:'M2 34l3-18 15 9 3 9M5 16l6 18M4 23l3-2 14 7M3 28l6-2 6 2v6M15 30h9'
-}
-function towerIcon(id) {
-  return '<svg class="miniTower" viewBox="0 0 25 36" aria-hidden="true"><path d="'+outline[id]+'M1 34h23"/></svg>'
-}
-
 // Swap only the requested image. The previous image stays in place while the
 // new one is decoding. A later gesture can safely supersede an earlier request.
 function changePhoto(container,id,direction=0,entering=false) {
@@ -58,11 +63,12 @@ function changePhoto(container,id,direction=0,entering=false) {
   img.decode().then(replace,()=>{if(img.naturalWidth)replace()})
 }
 
-export function makeExplore({map,onLeave,onLocation,openGuide,restoreGuide}){
-  let tower=towers[0],floor=levelOf(tower,tower.main),visitID='',visitPhoto='',view=''
+export function makeExplore({map,onLeave,onLocation,openGuide,restoreGuide},initialView){
+  let tower=towers[0],floor=levelOf(tower,tower.main),visitID='',visitPhoto='',view=initialView
   let drag,swiped=false
   let scale=1,panX=0,panY=0,planMode=false
-  const orbit=makeOrbit($('liveFloor'),coords=>{
+  let orbit,loadVersion=0
+  function positionPins(coords){
     if(view!=='floor')return
     for(const tag of $('landmarks').children){
       const pt=(coords || anchors[floor.model])[tag.dataset.anchor]
@@ -71,7 +77,26 @@ export function makeExplore({map,onLeave,onLocation,openGuide,restoreGuide}){
       tag.style.top=pt[1]+'%'
     }
     positionMarks()
-  })
+  }
+  function stopOrbit(){
+    loadVersion++
+    orbit?.stop()
+  }
+  async function loadOrbit(intro,delay){
+    const token=++loadVersion
+    if(!('DecompressionStream' in window))return
+    if(!orbit){
+      try{
+        const {makeOrbit}=await import('./orbit.js')
+        if(token!==loadVersion)return
+        orbit=makeOrbit($('liveFloor'),positionPins)
+      }catch(error){
+        console.warn('立体図を静止画で表示します。',error)
+        return
+      }
+    }
+    orbit.load(floor.model,intro,delay)
+  }
   let focusPoint=[0,0]
   const layers={sky:$('sky'),floor:$('floor'),visit:$('visit'),map:$('guideMap')}
   const animations=new Set()
@@ -99,7 +124,7 @@ export function makeExplore({map,onLeave,onLocation,openGuide,restoreGuide}){
     const fromMap=prev==='map'
     const focus=fromMap?map.anchor(tower.id):null
     if(fromMap)map.cancel()
-    if(prev==='floor'){stopCamera();orbit.stop();magnify(1)}
+    if(prev==='floor'){stopCamera();stopOrbit();magnify(1)}
     if(prev)onLeave()
     $('menu').close()
     view=next
@@ -203,9 +228,16 @@ export function makeExplore({map,onLeave,onLocation,openGuide,restoreGuide}){
     document.title=heading+'｜虎ノ門ヒルズ 立体ガイド'
     onLocation()
   }
-  function setLocation(id,level){
-    tower=building(id)||towers[0]
-    floor=levelOf(tower,level)
+  // Rust owns the current destination. Keep the corresponding catalogue
+  // records at hand for rendering names, links and photos in the DOM.
+  function select(kind,id=tower.id,level=floor.id,place){
+    const index=towerIndex(id)
+    core.navigate(screens.indexOf(kind),index,levelIndex(index,level),sceneIDs.indexOf(place))
+  }
+  function applyLocation(){
+    tower=towers[route[1]]
+    floor=tower.floors[route[2]]
+    planMode=!!route[4]
     $('chooseBuilding').value=tower.id
   }
   function focusHeading(el){
@@ -324,7 +356,11 @@ export function makeExplore({map,onLeave,onLocation,openGuide,restoreGuide}){
     facade()
   }
   function showSky(id=tower.id,level=floor.id,replace=false){
-    setLocation(id,level)
+    select('sky',id,level)
+    renderSky(replace)
+  }
+  function renderSky(replace){
+    applyLocation()
     const prev=reveal('sky')
     changePhoto($('skyImage'),tower.id,0,prev!=='sky')
     $('currentBuilding').textContent=tower.name
@@ -397,30 +433,25 @@ export function makeExplore({map,onLeave,onLocation,openGuide,restoreGuide}){
     const w=box.clientWidth,h=box.clientHeight
     const control=$('modelControls').getBoundingClientRect()
     const area=box.getBoundingClientRect()
-    const occupied=[{x:control.left-area.left,y:control.top-area.top,w:control.width,h:control.height}]
-    const marks=[...$('landmarks').children].map(tag=>({
-      tag,
-      x:model.offsetLeft+model.offsetWidth/2+panX+(parseFloat(tag.style.left)/100-.5)*model.offsetWidth*scale,
-      y:model.offsetTop+model.offsetHeight/2+panY+(parseFloat(tag.style.top)/100-.5)*model.offsetHeight*scale
-    })).sort((a,b)=>a.y-b.y)
-    for(const {tag,x,y} of marks){
+    const cx=model.offsetLeft+model.offsetWidth/2+panX
+    const cy=model.offsetTop+model.offsetHeight/2+panY
+    const mw=model.offsetWidth*scale,mh=model.offsetHeight*scale
+    const marks=[...$('landmarks').children].map(tag=>{
+      const x=cx+(parseFloat(tag.style.left)/100-.5)*mw
+      const y=cy+(parseFloat(tag.style.top)/100-.5)*mh
       tag.hidden=x<0||x>w||y<0||y>h
-      if(tag.hidden)continue
+      return {tag,x,y}
+    }).sort((a,b)=>a.y-b.y)
+    // Batch layout reads before writing the CSS offsets for the entire floor.
+    for(const [i,{tag,x,y}] of marks.entries()){
       const label=tag.firstElementChild
-      const tw=label.offsetWidth, th=label.offsetHeight
-      const gap=clamp(h*.083,22,58)
-      let best=Infinity,left,top
-      for(const py of [y-th-gap,y+gap,y-th-14,y+14,4,h-th-4,y-th/2]){
-        for(const px of [x-tw/2,x-tw+11,x-11,x-tw-16,x+16,5,w-tw-5]){
-          const a=clamp(px,5,w-tw-5), b=clamp(py,4,h-th-4)
-          const overlaps=occupied.some(r=>a+tw>r.x-5&&r.x+r.w>a-5&&b+th>r.y-5&&r.y+r.h>b-5)
-          const hidesDot=marks.some(p=>p.x>a-11&&p.x<a+tw+11&&p.y>b-11&&p.y<b+th+11)
-          const score=(overlaps?10000:0)+(hidesDot?500:0)+Math.abs(a+tw/2-x)+
-            Math.abs(Math.abs(b+th/2-y)-gap-th/2)+(b>y?12:0)
-          if(score<best){best=score;left=a;top=b}
-        }
-      }
-      occupied.push({x:left,y:top,w:tw,h:th})
+      labels.set([x,y,label.offsetWidth,label.offsetHeight],i*6)
+    }
+    core.floor_labels(marks.length,w,h,control.left-area.left,control.top-area.top,
+      control.right-area.left,control.bottom-area.top)
+    for(const [i,{tag,x,y}] of marks.entries()){
+      if(tag.hidden)continue
+      const [,,tw,th,left,top]=labels.subarray(6*i,6*i+6)
       tag.style.setProperty('--sx',(left-x)+'px')
       tag.style.setProperty('--sy',(top-y)+'px')
       const tx=clamp(x,left+5,left+tw-5)-x,ty=clamp(y,top+4,top+th-4)-y
@@ -463,20 +494,24 @@ export function makeExplore({map,onLeave,onLocation,openGuide,restoreGuide}){
     if(img.getAttribute('src')!==src)img.src=src
     img.alt=tower.name+' '+floor.id+' '+floor.name+(planMode?'の平面図':'の立体図')
     if(planMode){
-      orbit.stop()
+      stopOrbit()
       $('orbitHelp').hidden=false
-    }else orbit.load(floor.model,intro,delay)
+    }else loadOrbit(intro,delay)
     magnify(1)
   }
   $('floorPlan').onclick=()=>{
     stopCamera()
-    planMode=!planMode
+    planMode=core.toggle_plan()!==0
     displayFloor()
   }
   function goFloor(id=tower.id,level=floor.id,replace=false){
+    select('floor',id,level)
+    renderFloor(replace)
+  }
+  function renderFloor(replace){
     const old=tower
     stopCamera()
-    setLocation(id,level)
+    applyLocation()
     const prev=reveal('floor')
     $('floorBuilding').textContent=tower.name
     if(tower!==old || !$('levelRail').childElementCount || prev!=='floor')buildRail()
@@ -486,7 +521,6 @@ export function makeExplore({map,onLeave,onLocation,openGuide,restoreGuide}){
     }
     revealLevel()
     const img=$('cutaway')
-    if(prev!=='floor')planMode=false
     $('floorTitle').innerHTML='<span>'+floor.id+'</span>'+floor.name
     $('floorInfo').textContent=floor.description
     $('officialMap').href=floor.url
@@ -508,15 +542,20 @@ export function makeExplore({map,onLeave,onLocation,openGuide,restoreGuide}){
     if(prev && prev!=='floor')focusHeading($('floorTitle'))
   }
   function see(key,direction=0,replace=false){
+    select('visit',tower.id,floor.id,key)
+    renderVisit(direction,replace)
+  }
+  function renderVisit(direction,replace){
+    const key=sceneIDs[route[3]]
     const target=floor.marks.find(m=>m.scene===key)
     const tag=target && [...$('landmarks').children].find(b=>b.dataset.anchor===target.anchor)
     const rect=tag?.getBoundingClientRect()
     const pos=rect && rect.width ? [rect.x+rect.width/2,rect.y+rect.height/2] : null
     const prev=reveal('visit',pos)
-    const [towerID,level,title,point]=visits[key]
-    if(!target)setLocation(towerID,level)
+    applyLocation()
+    const [,,title,point]=visits[key]
     visitID=key
-    visitPhoto=target?.photo || key
+    visitPhoto=floor.marks.find(m=>m.scene===key)?.photo||key
     const {text,source,credit}=scenePhotos[visitPhoto]
     changePhoto($('visitImage'),visitPhoto,direction,prev!=='visit')
     $('visitTitle').textContent=title
@@ -532,6 +571,7 @@ export function makeExplore({map,onLeave,onLocation,openGuide,restoreGuide}){
   }
 
   function showMap(replace=false){
+    select('map')
     const prev=reveal('map')
     if(!replace)sync(prev==='map')
     else document.title='エリアマップ｜虎ノ門ヒルズ 立体ガイド'
@@ -541,34 +581,27 @@ export function makeExplore({map,onLeave,onLocation,openGuide,restoreGuide}){
     if(view==='map')map.relight()
     if(view==='sky')changePhoto($('skyImage'),tower.id)
     if(view==='visit')changePhoto($('visitImage'),visitPhoto)
-    if(view==='floor')orbit.relight()
+    if(view==='floor')orbit?.relight()
   }
   function changeTower(delta){
-    const i=(towers.indexOf(tower)+delta+towers.length)%towers.length
-    const next=towers[i]
-    if(view==='sky')showSky(next.id,next.main)
-    else goFloor(next.id,next.main,true)
+    if(!core.step(true,delta))return
+    if(view==='sky')renderSky(true)
+    else if(view==='visit')renderVisit(delta,true)
+    else renderFloor(true)
   }
   function shift(delta){
-    if(view==='visit'){
-      const n=sceneIDs.length
-      see(sceneIDs[(sceneIDs.indexOf(visitID)+n+delta)%n],delta)
-    }else if(view==='sky' || view==='floor'){
-      const levels=tower.floors
-      const next=levels[clamp(levels.indexOf(floor)+delta,0,levels.length-1)]
-      if(next===floor)return
-      if(view==='floor'){
-        const inRail=$('levelRail').contains(document.activeElement)
-        goFloor(tower.id,next.id,true)
-        if(inRail)$('levelRail').querySelector('[aria-pressed=true]').focus({preventScroll:true})
-      }
-      else{
-        floor=next
-        visual.classList.add('transition')
-        skyLevel()
-        history.replaceState({level:floor.id},'')
-        onLocation()
-      }
+    if(!core.step(false,delta))return
+    if(view==='visit')renderVisit(delta,true)
+    else if(view==='floor'){
+      const inRail=$('levelRail').contains(document.activeElement)
+      renderFloor(true)
+      if(inRail)$('levelRail').querySelector('[aria-pressed=true]').focus({preventScroll:true})
+    }else{
+      applyLocation()
+      visual.classList.add('transition')
+      skyLevel()
+      history.replaceState({level:floor.id},'')
+      onLocation()
     }
   }
   for(const t of towers){
@@ -577,34 +610,21 @@ export function makeExplore({map,onLeave,onLocation,openGuide,restoreGuide}){
     btn.innerHTML=towerIcon(t.id)+'<span>'+t.name+'</span>'
     btn.onclick=()=>showSky(t.id,t.main)
     $('buildingTabs').append(btn)
-    const item=document.createElement('button')
-    item.dataset.building=t.id
-    item.innerHTML='<b>'+pad(towers.indexOf(t)+1)+'</b>'+towerIcon(t.id)+t.name+icon('wave')
-    item.setAttribute('aria-label',t.name+'の音声ガイドを開く')
-    item.setAttribute('aria-controls','guidePanel')
-    item.onclick=()=>openGuide('spot',t.id)
-    item.onpointerenter=item.onfocus=()=>map.highlight(t.id)
-    item.onpointerleave=item.onblur=()=>map.highlight('')
-    $('areaTowers').append(item)
     $('chooseBuilding').add(new Option(t.name,t.id))
   }
-  for(const btn of document.querySelectorAll('[data-to]')){
-    btn.onclick=()=>{
-      $('menu').close()
-      const target=btn.dataset.to
-      if(target===view&&view!=='map')return
-      if(target==='sky')showSky()
-      else if(target==='floor')goFloor()
-      else if(target==='map'){
-        if(view==='map'){onLeave(true);map.reset()}
-        showMap()
-      }
-      else openGuide(target)
+  function changeView(target){
+    if(target===view&&view!=='map')return
+    if(target==='sky')showSky()
+    else if(target==='floor')goFloor()
+    else if(target==='map'){
+      if(view==='map'){onLeave(true);map.reset()}
+      showMap()
     }
   }
-  $('home').onclick=()=>{
+  function home(){
     onLeave(true)
-    setLocation(towers[0].id,towers[0].main)
+    select('map',towers[0].id,towers[0].main)
+    applyLocation()
     map.reset(true)
     showMap()
   }
@@ -618,15 +638,15 @@ export function makeExplore({map,onLeave,onLocation,openGuide,restoreGuide}){
   $('backFloor').onclick=()=>goFloor()
   $('expandModel').onclick=()=>magnify(scale*zoomStep)
   $('shrinkModel').onclick=()=>magnify(scale/zoomStep)
-  $('homeAngle').onclick=()=>{magnify(1);orbit.reset()}
+  $('homeAngle').onclick=()=>{magnify(1);orbit?.reset()}
   const stopCamera=bindCamera($('exhibit'),{
     width:()=>$('diorama').offsetWidth,
-    canRotate:()=>!planMode&&scale===1&&orbit.ready,
+    canRotate:()=>!planMode&&scale===1&&orbit?.ready,
     begin:mode=>{if(mode==='rotate')orbit.begin()},
-    turn:(x,y)=>{if(orbit.ready)orbit.move(x,y)},
+    turn:(x,y)=>{if(orbit?.ready)orbit.move(x,y)},
     pan:(x,y)=>{if(scale>1)slide(panX+x,panY+y)},
     zoom:(factor,x,y)=>magnify(scale*factor,x,y),
-    finish:mode=>{if(mode==='rotate'&&orbit.ready)orbit.finish()}
+    finish:mode=>{if(mode==='rotate'&&orbit?.ready)orbit.finish()}
   })
   $('touchTower').onclick=()=>goFloor()
   // Keep a fast swipe from starting a browser fling that eats the next tap.
@@ -732,19 +752,18 @@ export function makeExplore({map,onLeave,onLocation,openGuide,restoreGuide}){
   new ResizeObserver(positionMarks).observe($('modelControls'))
   function restore(){
     const q=new URLSearchParams(location.search)
-    const id=q.get('tower'),level=q.get('floor')?.toUpperCase()
-    if(q.get('view')==='map'||(!building(id)&&!sceneIDs.includes(q.get('place'))&&q.get('view')!=='sky')){
-      showMap(true)
-      restoreGuide(q)
-    }else if(sceneIDs.includes(q.get('place'))){
-      setLocation(id,level)
-      see(q.get('place'),0,true)
-    }else if(building(id) && level)goFloor(id,level,true)
-    else showSky(id,history.state?.level || '',true)
+    const i=towerIndex(q.get('tower')),level=q.get('floor')?.toUpperCase()
+    core.restore(screens.indexOf(q.get('view')),i,levelIndex(i,level),!!level,
+      sceneIDs.indexOf(q.get('place')),levelIndex(i,history.state?.level))
+    switch(screens[route[0]]){
+      case 'map': showMap(true);restoreGuide(q);break
+      case 'visit': renderVisit(0,true);break
+      case 'floor': renderFloor(true);break
+      case 'sky': renderSky(true);break
+    }
   }
-  addEventListener('popstate',restore)
   return {
-    showSky,goFloor,restore,relight,
+    showSky,goFloor,restore,relight,changeView,home,
     get context(){return {view,tower,floor,spot:view==='visit'?visits[visitID][3]:null}}
   }
 }

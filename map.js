@@ -1,5 +1,37 @@
+import {core,view} from './core.js'
+import {towerNames,towerIcon} from './towers.js'
 import {buildings,deckPoint,deckHeight} from './map-models.js'
 import {bindCamera,clamp,zoomStep,maxZoom} from './view-controls.js'
+
+// Keep the immutable geometry on the Rust side. JS only reads projected
+// points belonging to visible faces, retaining each Path2D for hit testing.
+const world=view('WORLD',Float64Array,16384*3)
+const screen=view('SCREEN',Float64Array,16384*2)
+const faces=view('FACES',Uint32Array,4096)
+const visible=view('VISIBLE',Uint8Array,4096)
+const cameraData=view('VIEW',Float64Array,9)
+const cityData=view('CITY',Float32Array,625*37*9)
+const layout=view('LABELS',Float64Array,8*6)
+const boxes=view('BOXES',Float64Array,5*4)
+let vertices=0,faceCount=0
+function append(points){
+ for(const p of points)world.set(p,vertices++*3)
+}
+for(const model of buildings)append(model.bounds)
+const bounds=vertices
+for(const [index,model] of buildings.entries()){
+ model.index=index
+ for(const part of model.parts.concat(...model.roofs.map(g=>g.parts))){
+   if(faceCount>=faces.length)throw Error('Too many building faces')
+   const detail=part.detail||part.stroke&&part.width<.8
+   part.face=faceCount
+   part.offset=vertices*2
+   part.projected=part.pts.map(()=>[0,0])
+   faces[faceCount++]=part.pts.length*8+(part.wall?1:0)+(detail?2:0)+(part.stroke?4:0)
+   append(part.pts)
+ }
+}
+core.init_city()
 
 const $=id=>document.getElementById(id)
 const homePitch=Math.asin(.58)
@@ -37,6 +69,11 @@ const palettes={
 export function makeMap(select,icon){
  const canvas=document.querySelector('#map canvas'),host=canvas.parentElement
  const ctx=canvas.getContext('2d'), labels=document.querySelector('#labels')
+ const overlay=document.createElement('canvas')
+ overlay.setAttribute('aria-hidden','true')
+ overlay.style.pointerEvents='none'
+ canvas.after(overlay)
+ const accent=overlay.getContext('2d')
  const pins=buildings.map(({pin,id})=>[...pin,id,'tower']).concat([
   [155,176,14,'oval','leaf'],[...deckPoint(-60),'deck','bridge'],[-174,345,1,'metro','train']
  ])
@@ -50,7 +87,6 @@ export function makeMap(select,icon){
  const depth=(x,y)=>B*x+A*y
  const p=(x,y,z=0)=>[A*x-B*y,depth(x,y)*C-z*Z]
  const offset=([x,y],a,b)=>[x+a,y+b]
- const mix=([x,y],[u,v],r)=>[x+(u-x)*r,y+(v-y)*r]
  const rect=(x,y,w,d,z=0)=>[[x-w/2,y-d/2],[x+w/2,y-d/2],[x+w/2,y+d/2],[x-w/2,y+d/2]].map(([a,b])=>p(a,b,z))
  function shape(pts,fill,line,width=1){
   ctx.beginPath()
@@ -78,37 +114,28 @@ export function makeMap(select,icon){
   faces(lo,hi,(a,b,c,d)=>shape([a,b,c,d],b[1]>a[1]?colors[0]:colors[1],colors[1],.18))
   shape(hi,colors[2])
  }
- const plots=[],blocks=[]
- // Generate the neighbourhood once. Culling a block at the edge must not
- // change the shapes or lighting of other blocks as the camera turns.
- seed=2894
- for(let i=-12;i<=12;i++)for(let j=-12;j<=12;j++){
-   let x=i*161+44,y=j*153+36,w=143,d=136
-   if(i===-1||i===0){w-=20;x+=i===0?10:-10}
-   plots.push([x,y,w,d])
-   if((i>=-2&&i<=1&&j>=-1&&j<=2&&!(i===-2&&j===-1))||(j===3&&i===1))continue
-   for(let m=-1;m<=1;m+=2)for(let n=-1;n<=1;n+=2){
-     blocks.push([x+m*w/4,y+n*d/4,w*(.29+rand()*.15),d*(.3+rand()*.14),12+rand()**2*86])
-   }
- }
  function city(){
-   const minX=-host.offsetLeft-150*S,minY=-host.offsetTop-140*S,maxY=canvas.clientHeight+180*S
-   const outside=([x,y])=>{
-     const px=ox+(A*x-B*y)*S,py=oy+depth(x,y)*C*S
-     return px<minX||px>W+150*S||py<minY||py>maxY
-   }
    ctx.fillStyle=colors.ground
    ctx.fillRect(-6000,-6000,12000,12000)
-   for(const plot of plots)if(!outside(plot))shape(rect(...plot),colors.plot,colors.border,1.8)
-   const visible=blocks.filter(b=>!outside(b)).sort((a,b)=>depth(...a)-depth(...b))
-   for(const [x,y,w,d,h] of visible){
-     shape(rect(x+h*.19,y-h*.13,w,d),colors.shadow)
-     block(x,y,w,d,h,colors.block)
-     if(h>32)block(x-3,y+2,w*.52,d*.63,6,colors.ac,h)
-     if(night&&!flat&&h>43&&!moving){
-       const z=h*.64
-       line(p(x-w*.34,y+d/2,z),p(x+w*.29,y+d/2,z),'#97c6fa33',1.5)
-       line(p(x+w/2,y-d*.22,z*.4),p(x+w/2,y+d*.1,z*.4),'#ffd99d50',2)
+   const end=core.city(host.offsetLeft,host.offsetTop,W,canvas.clientHeight,night&&!flat&&!moving)*9
+   const fill=[colors.plot,colors.shadow,...colors.block,...colors.ac]
+   const stroke=[colors.border,null,colors.block[1],colors.block[1],null,colors.ac[1],colors.ac[1],null,'#97c6fa33','#ffd99d50']
+   const width=[1.8,0,.18,.18,0,.18,.18,0,1.5,2]
+   const a=cityData
+   for(let i=0;i<end;i+=9){
+     const ink=a[i]
+     ctx.beginPath()
+     ctx.moveTo(a[i+1],a[i+2]);ctx.lineTo(a[i+3],a[i+4])
+     if(ink<8){
+       ctx.lineTo(a[i+5],a[i+6]);ctx.lineTo(a[i+7],a[i+8])
+       ctx.closePath()
+       ctx.fillStyle=fill[ink]
+       ctx.fill()
+     }
+     if(stroke[ink]){
+       ctx.strokeStyle=stroke[ink]
+       ctx.lineWidth=width[ink]
+       ctx.stroke()
      }
    }
    ctx.fillStyle=colors.mist
@@ -153,8 +180,10 @@ export function makeMap(select,icon){
   const tone=rand()
   oval(center,r,r*.98,grad(offset(center,-r*(tone+.2),-r*.8),offset(center,r*.45,r),pal))
   for(let j=0;j<13;j++){
-    const a=rand()*6.28,u=Math.sin(a)*r*.7,v=Math.cos(a)*r*.73
-    if(j<6)oval(offset(center,u,v),r*.37,r*.33,pal[u+v<0?0:1]+'69')
+    const a=rand()*6.28
+    if(j>=6)continue
+    const u=Math.sin(a)*r*.7,v=Math.cos(a)*r*.73
+    oval(offset(center,u,v),r*.37,r*.33,pal[u+v<0?0:1]+'69')
   }
  }
  function bridge(front=false){
@@ -263,7 +292,11 @@ export function makeMap(select,icon){
    const opal=type==='opal',curved=type==='curve'||type==='spire'
    const apartment=type==='apartment',slats=type==='work'||apartment
    const central=type==='mirror',fin=type==='silver',dark=type==='recess',vent=type==='vent'
-   const at=(u,v)=>mix(mix(a,b,u),mix(d,c,u),v)
+   // Interpolate on the tapered face without allocating two temporary points.
+   const at=(u,v)=>{
+     const x=a[0]+(b[0]-a[0])*u,y=a[1]+(b[1]-a[1])*u
+     return [x+(d[0]+(c[0]-d[0])*u-x)*v,y+(d[1]+(c[1]-d[1])*u-y)*v]
+   }
    let fill
    if(opal){
      const pearl=night?['#6287ac','#f7fcff','#9dbfde']:morning?['#adbdce','#fff2d6','#e9ecf1']:['#b4ccdc','#ffffff','#d4e6f0']
@@ -343,7 +376,6 @@ export function makeMap(select,icon){
  function tower(model,tones){
    const {id,x,y,h}=model
    const hit=new Path2D()
-   const active=(hovered||selected)===id
    const [cx,cy]=p(x,y,h*.5)
    const r=id==='residence'?37:55
    const start=[cx-r,cy],end=[cx+r,cy]
@@ -356,17 +388,17 @@ export function makeMap(select,icon){
    let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity
    for(const part of parts){
      const {wall,material,edge,stroke,width}=part
-     if((flat&&wall)||(moving&&(part.detail||stroke&&width<.8)))continue
-     const q=part.pts.map(([u,v,z])=>p(u,v,z))
+     if(!visible[part.face])continue
+     const q=part.projected
+     let pos=part.offset
+     for(const point of q){
+       point[0]=screen[pos++]
+       point[1]=screen[pos++]
+     }
      if(stroke){
        shape(q,null,tones[edge],width)
        continue
      }
-     // Test the projected winding, including the change of width in a
-     // taper. Frontal walls and roofs have the same winding in the path.
-     let area=0
-     for(let i=0,j=q.length-1;i<q.length;j=i++)area+=q[j][0]*q[i][1]-q[i][0]*q[j][1]
-     if(area<.001)continue
      for(const [x,y] of q){
        left=Math.min(x,left);right=Math.max(x,right)
        top=Math.min(y,top);bottom=Math.max(y,bottom)
@@ -386,17 +418,51 @@ export function makeMap(select,icon){
      }
    }
    if(id==='glass')bridge(true)
-   shapes.push({id,hit,box:[ox+left*S,oy+top*S,ox+right*S,oy+bottom*S]})
-   if(active){
-     ctx.fillStyle=night?'#ffcd7754':'#ffce675c'
-     ctx.fill(hit)
+   const box=[ox+left*S,oy+top*S,ox+right*S,oy+bottom*S]
+   shapes.push({id,hit,box})
+   boxes.set(box,model.index*4)
+ }
+
+ // A small overlay isolates the highlight from the thousands of paths in
+ // the static city. Mask closer towers to preserve depth when they overlap.
+ function paintHighlight(){
+   const i=shapes.findIndex(s=>s.id===(hovered||selected))
+   overlay.hidden=i<0
+   if(i<0)return
+   const {hit,box:[a,b,c,d]}=shapes[i]
+   const x=Math.floor(a)-1,y=Math.floor(b)-1
+   const w=Math.ceil(c-x)+1,h=Math.ceil(d-y)+1
+   if(!Number.isFinite(w+h))return
+   overlay.width=Math.ceil(w*ratio)
+   overlay.height=Math.ceil(h*ratio)
+   Object.assign(overlay.style,{left:x+'px',top:y+'px',width:overlay.width/ratio+'px',height:overlay.height/ratio+'px'})
+   accent.setTransform(ratio*S,0,0,ratio*S,(ox-x)*ratio,(oy-y)*ratio)
+   accent.fillStyle=night?'#ffcd7754':'#ffce675c'
+   accent.fill(hit)
+   accent.globalCompositeOperation='destination-out'
+   accent.fillStyle='#000'
+   for(let j=i+1;j<shapes.length;j++){
+     const [l,t,r,bottom]=shapes[j].box
+     if(r>a&&l<c&&bottom>b&&t<d)accent.fill(shapes[j].hit)
    }
+ }
+ for(const [i,{id}] of buildings.entries()){
+    const name=towerNames[id]
+    const item=document.createElement('button')
+    item.dataset.building=id
+    item.innerHTML='<b>0'+(i+1)+'</b>'+towerIcon(id)+name+icon('wave')
+    item.setAttribute('aria-label',name+'の音声ガイドを開く')
+    item.setAttribute('aria-controls','guidePanel')
+    item.onclick=()=>select(id)
+    item.onpointerenter=item.onfocus=()=>highlight(id)
+    item.onpointerleave=item.onblur=()=>highlight('')
+    $('areaTowers').append(item)
  }
  const tags=pins.map(([, , ,id,type],i)=>{
    const b=document.createElement('button')
    b.className='pin '+type
    b.dataset.pin=id
-   const name=points.find(p=>p.id===id).name
+   const name=towerNames[id]||{oval:'オーバル広場',deck:'T-デッキ',metro:'虎ノ門ヒルズ駅'}[id]
    b.innerHTML='<span>'+(i<5?'0'+(i+1):icon(type))+'</span>'+name+
      (i<5?icon('wave'):'')+'<i class="leader" aria-hidden="true"></i>'
    if(i<5)b.setAttribute('aria-label',name+'の音声ガイドを開く')
@@ -413,51 +479,16 @@ export function makeMap(select,icon){
    return [ox+u*S,oy+v*S]
  }
  function placeLabels(){
-   const small=W<620,compact=H<325
    const dots=pins.map(([x,y,z])=>project(x,y,z))
    markerPoints=dots.slice(0,buildings.length)
-   const occupied=[]
-   // Measure together before moving any captions. Reuse the actual button
-   // dimensions, including font substitutions on Japanese phones.
    for(const tag of tags)tag.hidden=false
-   const sizes=tags.map(tag=>[tag.offsetWidth,tag.offsetHeight])
-   const priority=[0,1,2,4,3,7,5,6].sort((a,b)=>Number(pins[b][3]===selected)-Number(pins[a][3]===selected))
-   for(const i of priority){
-     const tag=tags[i],[X,Y]=dots[i],[w,h]=sizes[i]
-     if(X<0||X>W||Y<0||Y>H){tag.hidden=true;continue}
-     const gap=compact?12:small?clamp(H*.07,20,58):clamp(H*.061,28,55)
-     let x=X-w/2,y=Y-gap-h
-     if(!flat&&i===3){x=X+gap;y=Y+gap*.65}
-     if(i>=5){y=Y+gap*.76;x+=i===5?gap:i===6?-gap*.85:0}
-     const building=shapes.find(s=>s.id===tag.dataset.pin)
-     if(building&&!compact&&i!==3)y=Math.min(y,building.box[1]-h-9)
-     const margin=small?4:9
-     const fitX=v=>clamp(v,margin,W-margin-w), fitY=v=>clamp(v,4,H-4-h)
-     let best=Infinity,left,top
-     const candidatesX=[fitX(x),fitX(X-w/2),fitX(X-w-18),fitX(X+18),margin,W-w-margin]
-     const candidatesY=[fitY(y),fitY(Y+gap),fitY(Y-h-gap),fitY(Y-h/2),4,H-h-4]
-     if(!compact)for(const {box:[a,b,c,d]} of shapes){
-       candidatesX.push(fitX(a-w-8),fitX(c+8))
-     }
-     if(building){
-       candidatesX.push(fitX(building.box[0]-w-13),fitX(building.box[2]+13))
-       candidatesY.push(fitY(building.box[1]-h-9),fitY(Y+h*.2))
-     }
-     for(let n=1;n<5;n++)candidatesY.push(fitY(y+n*(h+7)),fitY(y-n*(h+7)))
-     for(const u of candidatesX)for(const v of candidatesY){
-       if(occupied.some(([a,b,c,d])=>u+w+5>a&&u<c+5&&v+h+5>b&&v<d+5))continue
-       const covers=dots.some(([x,y])=>x>u-7&&x<u+w+7&&y>v-7&&y<v+h+7)
-       // Prefer an open patch of pavement or sky to a tower silhouette.
-       let overlap=0
-       for(const {box:[a,b,c,d]} of shapes){
-         const dx=Math.min(c+3,u+w)-Math.max(a-3,u),dy=Math.min(d+3,v+h)-Math.max(b-3,v)
-         if(dx>0&&dy>0)overlap+=dx*dy
-       }
-       const score=Math.hypot(u-x,v-y)+(covers?360:0)+Math.min(1,overlap/(w*h))*(small?85:300)
-       if(score<best){left=u;top=v;best=score}
-     }
-     if(best===Infinity){tag.hidden=true;continue}
-     occupied.push([left,top,left+w,top+h])
+   for(const [i,tag] of tags.entries()){
+     layout.set([...dots[i],tag.offsetWidth,tag.offsetHeight],i*6)
+   }
+   core.map_labels(W,H,flat,pins.findIndex(p=>p[3]===selected))
+   for(const [i,tag] of tags.entries()){
+     const [X,Y,w,h,left,top]=layout.subarray(i*6,i*6+6)
+     if(left<0){tag.hidden=true;continue}
      tag.style.transform='translate('+Math.round(left)+'px,'+Math.round(top)+'px)'
      const tx=clamp(X,left+10,left+w-10)-X,ty=clamp(Y,top+6,top+h-6)-Y
      const line=tag.lastElementChild
@@ -468,26 +499,8 @@ export function makeMap(select,icon){
    }
  }
  function camera(){
-   const a=Math.PI/10+angle
-   A=Math.cos(a);B=Math.sin(a)
-   C=flat?1:Math.sin(pitch)
-   Z=flat?0:Math.cos(pitch)/Math.cos(homePitch)
-   // Fit the rotating group, including roofs and bases, in the unobstructed
-   // part of the screen. An expanded view has a separate screen-space pan.
-   const vertices=buildings.flatMap(({bounds})=>bounds.map(([x,y,z])=>p(x,y,z)))
-   const xs=vertices.map(pt=>pt[0]),ys=vertices.map(pt=>pt[1])
-   const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys)
-   const headroom=clamp(H*.14,34,81)
-   S=scale*Math.max(.12,Math.min((W-clamp(W*.08,20,88))/Math.max(675,right-left+45),
-     (H-headroom-15)/Math.max(565,bottom-top+32)))
-   // Keep a substantial part of the site in sight, even on very wide
-   // displays where the city is fitted by height rather than width.
-   const maxX=Math.min(W*.46*scale,Math.max(W*.5,(right-left)*S*.5))
-   const maxY=Math.min(H*.46*scale,Math.max(H*.5,(bottom-top)*S*.5))
-   dx=clamp(dx,-maxX,maxX)
-   dy=clamp(dy,-maxY,maxY)
-   ox=W/2-(left+right)*S/2+dx
-   oy=(H+headroom-15)/2-(top+bottom)*S/2+dy
+   core.map_frame(W,H,scale,angle,pitch,dx,dy,flat,moving,bounds,faceCount)
+   ;[A,B,C,Z,S,ox,oy,dx,dy]=cameraData
    anchors.clear()
    for(const {x,y,h,id} of buildings){
      const [u,v]=project(x,y,h*.59)
@@ -514,6 +527,7 @@ export function makeMap(select,icon){
    const tones=finishes()
    const sorted=[...buildings].sort((a,b)=>depth(a.x,a.y)-depth(b.x,b.y))
    for(const model of sorted)tower(model,tones)
+   paintHighlight()
    if(!moving)placeLabels()
  }
  function schedule(){if(!frame&&host.offsetWidth)frame=requestAnimationFrame(draw)}
@@ -600,7 +614,7 @@ export function makeMap(select,icon){
    for(const el of [...tags,...$('areaTowers').children]){
      el.classList.toggle('highlighted',!!id&&(el.dataset.pin||el.dataset.building)===id)
    }
-   schedule()
+   paintHighlight()
  }
  function hit(event){
    // A short building can be behind another at some angles. Honour the
@@ -647,9 +661,13 @@ export function makeMap(select,icon){
  syncControls()
  return {
    mark(id){
+     if(id===selected)return
      selected=id
      for(const tag of tags)tag.classList.toggle('chosen',tag.dataset.pin===id)
-     schedule()
+     if(W&&!frame&&host.clientWidth){
+       paintHighlight()
+       if(!moving)placeLabels()
+     }
    },
    anchor(id){return anchors.get(id)||[innerWidth/2,innerHeight/2]},
    cancel(){stopCamera();cancelTurn();highlight('')},
