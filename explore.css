@@ -1,4 +1,35 @@
-/* Tower, floor and spot views */
+/* Full-bleed architectural views and site navigation */
+:root{
+ --navy:#07182f;--ice:#dbecff;--gold:#ffdda6;--edge:clamp(32px,4.1vw,86px);
+ --line:rgb(235 244 255 / .29);--latin:"Segoe UI",Arial,sans-serif;
+ --light:"Segoe UI Light","Helvetica Neue",Arial,sans-serif;
+ --bar:clamp(76px,10vh,104px);
+ background:var(--navy)
+}
+body{overflow:hidden;-webkit-font-smoothing:antialiased}
+header{position:absolute;inset:0 0 auto;height:var(--bar);justify-content:space-between;padding:0 var(--edge);background:none;box-shadow:none;color:white;z-index:12}
+header,header button,#explore button,#explore a{font-weight:500}
+header button:hover,#explore a:hover,#explore button:hover{color:var(--gold)}
+header button:focus-visible,#explore :focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+#explore [tabindex="-1"]:focus{outline:none}
+#home{font-size:19px;font-weight:600;letter-spacing:.095em;gap:11px;flex:none}
+#home small{font:500 8px/1.85 var(--latin);letter-spacing:.19em;color:inherit}
+#home img{width:34px;height:37px;filter:brightness(0) invert(1)}
+header nav{font-size:14px;white-space:nowrap}
+header nav button{border:none;position:relative;width:auto;letter-spacing:.06em;padding:0;border-radius:0}
+header nav button:after{content:"";position:absolute;bottom:1px;height:1px;left:0;right:.06em;background:currentColor;transform:scaleX(0);transition:transform .32s}
+header nav button:is(:hover,[aria-current]):after{transform:scaleX(1)}
+#utility{display:flex;align-items:center;gap:clamp(17px,2vw,36px)}
+#audioGuide{padding:0 19px;height:41px;border:1px solid #ffffff94;border-radius:99px;letter-spacing:.062em;font-size:13px;gap:10px}
+#audioGuide:hover,.circle:hover{background:#ffffff20;border-color:white}
+#audioGuide svg{width:18px;stroke-width:1.6}
+#openMenu{width:38px;height:44px;margin-right:-6px}
+#openMenu svg{width:25px;height:25px;stroke-width:1.32}
+#menu{width:min(378px,92vw)}
+.menuList{margin-top:20px;display:grid}
+.menuList>*{display:flex;justify-content:flex-start;align-items:center;font-size:15px;border-top:1px solid var(--border);padding:13px 2px;gap:18px;color:inherit;text-decoration:none}
+#menu .menuList button{border-width:1px 0 0;border-radius:0;padding:12px 3px;font-size:15px}
+.menuList svg{color:var(--green);stroke-width:1.55}
 #explore{position:relative;height:100dvh;color:white;isolation:isolate;overflow:hidden;user-select:none}
 #explore svg{stroke-width:1.45}
 #explore button:disabled{opacity:.33;cursor:default;color:inherit}
@@ -25,6 +56,7 @@
 #touchTower{position:absolute;cursor:pointer}
 #hero{position:absolute;left:46.3%;top:45.7%;transform:translateY(-50%);width:52%;pointer-events:none}
 #hero .eyebrow{font:500 clamp(10px,.78vw,14px)/1.25 var(--latin);letter-spacing:.33em;display:flex;align-items:center;gap:15px;margin:0 0 clamp(15px,2.35vh,28px) 5px}
+.eyebrow>span{width:37px;height:1px;background:currentColor}
 #hero h1{
  display:block;font:300 min(6.93vw,12.1vh)/1.03 var(--light);letter-spacing:.006em;
  margin:0 0 0 -.035em;white-space:nowrap;text-shadow:0 2px 20px #1028540c
@@ -34,8 +66,10 @@
 #towerStats{font-size:clamp(11px,.91vw,16px);font-family:var(--latin),"Yu Gothic UI",sans-serif;letter-spacing:.072em;margin-left:1.6em;padding-left:1.55em;border-left:1px solid #ffffff9e;line-height:1.1}
 .go{position:relative;letter-spacing:.12em;font-size:14px;line-height:1.6;gap:22px;pointer-events:auto}
 #enterFloor{margin:clamp(25px,4.35vh,48px) 0 0 4px;text-shadow:0 1px 10px #111c39a1}
+.go span,.circle{display:inline-flex;align-items:center;justify-content:center;width:45px;height:45px;border:1px solid #ffffffa6;border-radius:50%;transition:color .28s,background-color .28s,transform .4s}
 .go span{width:48px;height:48px}
 .go:hover span{background:white;color:var(--navy);transform:translateX(5px)}
+.go svg,.circle svg{width:21px;height:21px}
 #floorTarget{position:absolute;width:max-content;left:35%;top:23%;transform:translateY(-50%);transition:top .28s ease-out,left .28s ease-out;z-index:2}
 #beacon{position:absolute;right:100%;top:50%;height:1px;background:#fff9dfc9;transform-origin:right;pointer-events:none;transition:width .28s ease-out,transform .28s ease-out}
 #beacon:before,#beacon:after{content:"";position:absolute;left:0;top:50%;transform:translate(-50%,-50%);border-radius:50%}
@@ -53,6 +87,7 @@
 #floorCard>div button+button{border-top:1px solid #ffffff3d}
 #floorCard>div svg{width:15px;height:15px}
 #towerSelector{position:absolute;inset:auto var(--edge) max(23px,3.4vh) var(--edge)}
+.towerControls,.skyNotes,#buildingTabs,#sky .skyNotes>*,.visualNote{display:flex;align-items:center}
 .towerControls{gap:clamp(14px,2.8vw,54px)}
 .towerControls .circle{flex:none;border-color:#ffffff78}
 #buildingTabs{flex:1;position:relative;justify-content:space-between;gap:1.35vw}
@@ -72,6 +107,8 @@
 .wheelHint{gap:7px}
 .wheelHint svg{height:17px;width:15px}
 #towerProgress{position:absolute;left:50%;transform:translateX(-50%);font:400 11px/1 var(--latin);letter-spacing:.21em;white-space:pre}
+.visualNote{gap:6px;font-size:11px;color:#c7d3e4;letter-spacing:.04em}
+.visualNote svg{width:14px;height:14px}
 
 /* The floor plate floats in a single, continuous space. */
 #floor{
@@ -148,6 +185,13 @@
 #visitSteps button:hover{background:#ffffff2b}
 
 @media(max-width:1130px){
+ :root{--edge:3.35vw}
+ #home{font-size:17px;gap:9px}
+ #home img{width:30px;height:34px}
+ #home small{font-size:7px}
+ header nav button{font-size:12px}
+ #utility{gap:12px}
+ #audioGuide{padding:0 13px;font-size:12px;height:38px}
  .towerControls{gap:1.9vw}
  #buildingTabs button{letter-spacing:0;font-size:12px}
  #chooseLevel{padding-inline:10px}
@@ -159,6 +203,7 @@
  #floorInfo{line-height:1.72;letter-spacing:.02em}
 }
 @media(max-width:945px){
+ :root{--bar:68px}
  #hero{left:46.8%}
  #hero .eyebrow{margin:0 0 12px 2px;font-size:9px;gap:11px}
  #hero .eyebrow>span{width:24px}
@@ -193,6 +238,19 @@
  .skyNotes{margin-top:1.8vh}
  #visitContent{bottom:13%}
  #visit .textBack{top:var(--bar)}
+}
+@media(max-aspect-ratio: 4/5), (max-width:650px) and (orientation:portrait){
+ :root{--edge:clamp(18px,5.25vw,50px);--bar:clamp(64px,8vh,94px)}
+ #home{font-size:clamp(15px,3.9vw,21px);gap:7px;letter-spacing:.07em}
+ #home small{font-size:clamp(6.3px,1.63vw,9px)}
+ #home img{width:clamp(25px,6.7vw,34px);height:auto}
+ #audioGuide{padding:0 12px;height:36px;font-size:11px;gap:6px}
+ #audioGuide svg{width:16px;height:17px}
+ #utility{gap:12px}
+ #openMenu{width:33px}
+ #openMenu svg{width:23px}
+ .visualNote{font-size:10px;letter-spacing:0;gap:4px}
+ .visualNote svg{width:12px;height:12px}
 }
 @media(orientation:portrait){
  /* Keep the landmark above the copy and retain more of the landscape on phones. */
@@ -299,6 +357,11 @@
  #floorCard>div button{width:32px;min-height:31px}
  #chooseLevel{padding-inline:7px}
  #chooseLevel span{font-size:9px}
+ #home{font-size:14px;gap:6px}
+ #home small{font-size:5.9px}
+ #home img{width:22px}
+ #utility{gap:6px}
+ #audioGuide{padding:0 9px;font-size:10px;height:34px}
  #sky .skyNotes .swipeHint,.skyNotes .visualNote{font-size:9px}
  .towerMeta h2{letter-spacing:.01em}
  #towerStats{font-size:10px}
@@ -310,6 +373,12 @@
  .place>span{padding-inline:8px;gap:5px;font-size:10px}
 }
 @media(max-height:550px) and (orientation:landscape){
+ :root{--bar:51px;--edge:3vw}
+ #home{font-size:14px;gap:6px}
+ #home img{width:23px;height:auto}
+ #home small{font-size:5.8px}
+ #audioGuide{height:32px;font-size:11px;padding:0 12px}
+ #openMenu svg{width:20px}
  #hero{top:44%}
  #hero .eyebrow{display:none}
  #hero h1{font-size:min(6.3vw,12vh)}
@@ -363,6 +432,9 @@
  .buildingPick{font-size:12px}
  #floorTitle{white-space:normal;font-size:14px}
  #floorInfo{line-height:1.4;font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
 
 /* Real-time geometry. Only draw while moving or when away from the initial angle. */

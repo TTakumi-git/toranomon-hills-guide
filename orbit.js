@@ -1,24 +1,49 @@
-import {core,view} from './core.js'
-import {decodeMesh} from './mesh.js'
+// Interactive version of the same geometry and camera used by Blender.
+// A .mesh is a gzipped JSON array of indexed triangles grouped by material.
+// The static Cycles render remains available without WebGL or streaming unzip.
+// Match the plan-aligned Blender camera. Right on the official map is +X.
 const pitch=Math.atan2(34,36)
-const hull=view('HULL',Float64Array,1024*3)
-const pins=view('MARKS',Float64Array,64*3)
-const projected=view('PINS',Float64Array,64*2)
-const camera=view('CAMERA',Float64Array,19)
-let activeModel,keys
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
+
+function basis(a,b){
+  const x=Math.sin(a),y=Math.cos(a),c=Math.cos(b),s=Math.sin(b)
+  return [[y,x,0],[-x*s,y*s,c],[x*c,-y*c,s]]
+}
 
 export function frame(model,dx,dy){
-  if(activeModel!==model){
-    keys=Object.keys(model.marks)
-    hull.set(model.hull.flat())
-    pins.set(Object.values(model.marks).flat())
-    activeModel=model
+  const [u,v,w]=basis(dx,pitch+dy)
+  const {aspect}=model
+  let sx=dot(u,model.center),sy=dot(v,model.center),size=model.scale
+  if(dx || dy){
+    // A small turn can make a narrow floor much wider. The convex hull
+    // gives the exact projected bounds without scanning the whole mesh.
+    let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity
+    for(const point of model.hull){
+      const x=dot(u,point),y=dot(v,point)
+      minX=Math.min(minX,x)
+      maxX=Math.max(maxX,x)
+      minY=Math.min(minY,y)
+      maxY=Math.max(maxY,y)
+    }
+    sx=(minX+maxX)/2
+    sy=(minY+maxY)/2
+    size=Math.max(maxX-minX,aspect*(maxY-minY))*1.046
   }
-  core.floor_frame(dx,pitch+dy,model.aspect,model.scale,...model.center,
-    dx||dy?model.hull.length:0,keys.length)
+  const matrix=projection(u,v,w,sx,sy,size,size/aspect)
   const marks={}
-  for(let i=0;i<keys.length;i++)marks[keys[i]]=[projected[2*i],projected[2*i+1]]
-  return {matrix:camera.slice(0,16),eye:camera.slice(16),marks}
+  for(const [key,pos] of Object.entries(model.marks)){
+    marks[key]=[50+100*(dot(u,pos)-sx)/size,50-100*aspect*(dot(v,pos)-sy)/size]
+  }
+  return {matrix,marks,eye:w}
+}
+
+function projection(u,v,w,x,y,width,height){
+  return [
+    2*u[0]/width,2*v[0]/height,-w[0]/40,0,
+    2*u[1]/width,2*v[1]/height,-w[1]/40,0,
+    2*u[2]/width,2*v[2]/height,-w[2]/40,0,
+    -2*x/width,-2*y/height,0,1
+  ]
 }
 
 // The direction also feeds the depth pass, so moving the sun changes cast
@@ -94,7 +119,7 @@ function program(gl,source){
 function renderer(canvas){
   const gl=canvas.getContext('webgl2',{antialias:true,alpha:true,premultipliedAlpha:true})
   if(!gl)return
-  let light,lightView,lights
+  let lamp,lightView,lights
   const pass=program(gl,depth), paint=program(gl,shaded)
   const points=gl.createBuffer(),indices=gl.createBuffer()
   gl.bindBuffer(gl.ARRAY_BUFFER,points)
@@ -127,22 +152,21 @@ function renderer(canvas){
     load(data){
       if(model===data)return
       model=data
-      let start=0
-      batches=data.batches.map(([hex,emit,glass,count])=>{
+      const index=[]
+      batches=data.batches.map(([hex,emit,glass,faces])=>{
+        const start=index.length
+        for(const i of faces)index.push(i)
         const rgb=hex.match(/../g).map(v=>parseInt(v,16)/255)
-        const batch={start,count,color:[...rgb,glass?.27:1],emit,glass}
-        start+=count*2
-        return batch
+        return {start:start*2,count:faces.length,color:[...rgb,glass?.27:1],emit,glass}
       })
-      gl.bufferData(gl.ARRAY_BUFFER,model.vertices,gl.STATIC_DRAW)
-      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,model.indices,gl.STATIC_DRAW)
+      gl.bufferData(gl.ARRAY_BUFFER,new Int16Array(model.vertices),gl.STATIC_DRAW)
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(index),gl.STATIC_DRAW)
       this.relight()
     },
     relight(){
       lights=lighting[document.body.dataset.time]
-      core.floor_frame(...lights.lamp,1,35,0,0,0,0,0)
-      lightView=camera.slice(0,16)
-      light=camera.slice(16)
+      lamp=basis(...lights.lamp)
+      lightView=projection(...lamp,0,0,35,35)
       gl.bindFramebuffer(gl.FRAMEBUFFER,buffer)
       gl.viewport(0,0,resolution,resolution)
       gl.clear(gl.DEPTH_BUFFER_BIT)
@@ -159,7 +183,7 @@ function renderer(canvas){
       gl.useProgram(paint.p)
       gl.uniformMatrix4fv(paint.view,false,matrix)
       gl.uniformMatrix4fv(paint.shadow,false,lightView)
-      gl.uniform3fv(paint.light,light)
+      gl.uniform3fv(paint.light,lamp[2])
       gl.uniform3fv(paint.sunlight,lights.sun)
       gl.uniform3fv(paint.ambient,lights.ambient)
       gl.uniform1f(paint.bulbs,lights.bulbs)
@@ -182,14 +206,14 @@ async function fetchGeometry(name,signal){
   const res=await fetch('models/'+name+'.mesh',{signal})
   if(!res.ok)throw Error('Geometry missing')
   const bytes=res.body.pipeThrough(new DecompressionStream('gzip'))
-  return decodeMesh(await new Response(bytes).arrayBuffer())
+  return new Response(bytes).json()
 }
 
 export function makeOrbit(canvas,position){
   const container=canvas.parentElement
   const spin=document.getElementById('spin')
   const hint=document.getElementById('orbitHelp')
-  let gpu,pending,cached,aspect=1.5,version=0,ready=false,failed=false,raf,dx=0,dy=0
+  let gpu,pending,aspect=1.5,version=0,ready=false,failed=false,raf,dx=0,dy=0
   const limit=y=>Math.max(-pitch+.095,Math.min(1.33-pitch,y))
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   function clear(){
@@ -272,10 +296,9 @@ export function makeOrbit(canvas,position){
       const token=version, begin=performance.now()
       try{
         pending=new AbortController()
-        const data=cached?.name===name?cached.data:await fetchGeometry(name,pending.signal)
+        const data=await fetchGeometry(name,pending.signal)
         if(token!==version)return
         if(!data.hull?.length)throw Error('Floor camera data missing')
-        cached={name,data}
         pending=null
         gpu ||=renderer(canvas)
         if(!gpu){failed=true;return}

@@ -6,12 +6,9 @@
 <title>虎ノ門ヒルズ 立体ガイド｜TORANOMON HILLS GUIDE</title>
 <meta name="description" content="虎ノ門ヒルズの5棟を外観からフロアまで立体図と日本語音声で案内。タワーや駅、食事、アート、館内設備を探せる非公式ガイドです。">
 <meta name="theme-color" content="#081c35">
-<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="area.css">
-<link rel="preload" href="guide.wasm" as="fetch" type="application/wasm" crossorigin>
-<link rel="modulepreload" href="core.js">
-<link rel="modulepreload" href="towers.js">
-<link rel="modulepreload" href="map.js">
-<link rel="modulepreload" href="map-models.js">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="explore.css"><link rel="stylesheet" href="area.css">
+<script defer src="points.js"></script><script defer src="microphone.js"></script>
+<script defer src="narration.js"></script><script defer src="semantic.js"></script>
 <script type="module" src="app.js"></script>
 </head>
 <body data-view="map" data-time="night">
@@ -243,5 +240,4 @@
 <progress hidden id="progress" max="1"></progress><p role="status" id="rewriteStatus"></p>
 <div class="buttons"><button class="primary" id="generate">端末で生成する</button><button id="erase">モデルを削除</button></div>
 <details><summary>保存したモデルを使う</summary><p><a id="download" href="https://huggingface.co/unsloth/Qwen3-0.6B-GGUF/resolve/50968a4468ef4233ed78cd7c3de230dd1d61a56b/Qwen3-0.6B-Q4_K_M.gguf">指定のGGUFファイル</a>を選択すると生成を開始します。</p><input id="gguf" type="file" accept=".gguf"></details></dialog>
-<p id="loadStatus" role="status" hidden></p>
 </body></html>
